@@ -1,14 +1,21 @@
-{% extends "accounts/base.html" %} {% load static %} {% block content %}
-<div class="interview-start-container">
-  <h2>Welcome, {{ candidate.name }}!</h2>
-  <p>
-    You are about to begin your interview. You will have
-    {{candidate.duration_minutes }} minutes.
+{% extends "accounts/base.html" %}
+{% block title %}Start Interview{% endblock %}
+{% block content %}
+<section class="page-panel page-panel--center interview-panel">
+  <p class="section-header__eyebrow">Candidate Interview</p>
+  <h1>Welcome, {{ candidate.name }}</h1>
+  <p class="section-header__subcopy">
+    You are about to begin a {{ candidate.duration_minutes }} minute interview for
+    <strong>{{ candidate.subject }}</strong>.
   </p>
 
+  {% if error %}
+  <div class="alert alert-danger">{{ error }}</div>
+  {% else %}
   <form method="POST">
     {% csrf_token %}
-    <button type="submit">Start Interview</button>
+    <button type="submit" class="btn btn-primary btn-lg">Start interview</button>
   </form>
-</div>
+  {% endif %}
+</section>
 {% endblock %}

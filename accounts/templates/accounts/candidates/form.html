@@ -1,12 +1,23 @@
-{% extends "accounts/base.html" %} {% load static %} {% block content %}
-<div class="form-container">
-  <h2>{{ form.instance.pk|yesno:"Edit Candidate,Add Candidate" }}</h2>
-  <form method="POST">
-    {% csrf_token %} {{ form.as_p }}
-    <div class="form-buttons">
-      <button type="submit" class="btn btn-primary">Save</button>
-      <a href="{% url 'candidate_list' %}" class="btn btn-secondary">Cancel</a>
+{% extends "accounts/base.html" %}
+{% block title %}Edit Candidate{% endblock %}
+{% block content %}
+<section class="form-shell">
+  <div class="section-header section-header--stack">
+    <div>
+      <p class="section-header__eyebrow">Candidate Setup</p>
+      <h1>Edit candidate</h1>
     </div>
-  </form>
-</div>
+  </div>
+
+  <div class="page-panel">
+    <form method="POST" class="clean-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Update candidate</button>
+        <a href="{% url 'candidate_list' %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
 {% endblock %}

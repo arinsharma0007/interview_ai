@@ -1,33 +1,32 @@
-{% extends "accounts/base.html" %} {% load static %} {% block content %}
-<body>
-  <div class="container mt-5">
-    <div class="card shadow p-4">
-      <h3 class="mb-4 text-primary">Select a Candidate to Assign Questions</h3>
-      <ul class="list-group">
-        {% for candidate in candidates %}
-        <li
-          class="list-group-item d-flex justify-content-between align-items-center"
-        >
-          <span>
-            <strong>{{ candidate.name }}</strong> – {{ candidate.subject }}
-          </span>
-          {% if candidate.candidate_id %}
-          <a
-            href="{% url 'assign_questions' candidate.candidate_id %}"
-            class="btn btn-success btn-sm"
-            >Assign</a
-          >
-          {% else %}
-          <span class="text-danger">No ID</span>
-          {% endif %}
-        </li>
-        {% empty %}
-        <li class="list-group-item text-muted text-center">
-          No candidates found.
-        </li>
-        {% endfor %}
-      </ul>
+{% extends "accounts/base.html" %}
+{% block title %}Select Candidate{% endblock %}
+{% block content %}
+<section class="page-panel">
+  <div class="section-header section-header--stack">
+    <div>
+      <p class="section-header__eyebrow">Assignment</p>
+      <h1>Select a candidate</h1>
+      <p class="section-header__subcopy">
+        Choose who should receive a set of selected questions.
+      </p>
     </div>
   </div>
-</body>
+
+  <div class="candidate-cards">
+    {% for candidate in candidates %}
+    <article class="mini-card">
+      <div>
+        <h2>{{ candidate.name }}</h2>
+        <p>{{ candidate.subject }} | {{ candidate.duration_minutes }} minutes</p>
+      </div>
+      <a href="{% url 'assign_questions' candidate.candidate_id %}" class="btn btn-primary">Assign questions</a>
+    </article>
+    {% empty %}
+    <div class="empty-state">
+      <h2>No candidates found</h2>
+      <p>Add a candidate first before assigning questions.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

@@ -1,57 +1,47 @@
-{% extends "accounts/base.html" %} {% load static %} {% block content %}
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Interview Evaluation - {{ candidate.name }}</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}" />
-  </head>
-
-  <body class="bg-light">
-    <div class="container mt-5">
-      <div class="mb-4">
-        <h2 class="fw-bold text-primary">
-          Interview Result - {{ candidate.name }}
-        </h2>
-        <hr />
-      </div>
-
-      {% for item in evaluated_answers %}
-      <div class="card mt-4">
-        <div class="card-body">
-          <strong>Q:</strong> {{ item.question }} <br />
-          {% if item.answer %}
-          <strong>A:</strong> {{ item.answer }} <br />
-          {% else %}
-          <strong class="text-muted">No answer submitted</strong><br />
-          {% endif %}
-          <strong>AI Feedback:</strong>
-          <span class="{{ item.feedback_class }}"> {{ item.ai_feedback }} </span
-          ><br />
-        </div>
-      </div>
-      {% endfor %}
-
-      <form method="POST" class="mt-5 p-4 bg-white shadow rounded">
-        {% csrf_token %}
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Final Verdict:</label>
-          <select name="verdict" class="form-select" required>
-            <option value="">-- Select Verdict --</option>
-            <option value="pass">✅ Pass</option>
-            <option value="fail">❌ Fail</option>
-          </select>
-        </div>
-        <button type="submit" class="btn btn-success w-100">
-          Submit Final Verdict
-        </button>
-      </form>
+{% extends "accounts/base.html" %}
+{% block title %}Result Detail{% endblock %}
+{% block content %}
+<section class="page-panel">
+  <div class="section-header">
+    <div>
+      <p class="section-header__eyebrow">Candidate Review</p>
+      <h1>{{ candidate.name }}</h1>
+      <p class="section-header__subcopy">
+        {{ candidate.subject }} | {{ answered_count }}/{{ total_questions }} answered | {{ completion_rate }}% complete
+      </p>
     </div>
-  </body>
-  {% endblock %}
-</html>
+    <span class="chip {% if candidate.verdict == 'pass' %}chip--success{% elif candidate.verdict == 'fail' %}chip--danger{% else %}chip--muted{% endif %}">
+      {{ candidate.get_verdict_display }}
+    </span>
+  </div>
+
+  <div class="review-list">
+    {% for item in evaluated_answers %}
+    <article class="review-card">
+      <h2>{{ item.question }}</h2>
+      <div class="review-card__block">
+        <span class="review-card__label">Candidate answer</span>
+        <p>{{ item.answer|default:"No answer submitted." }}</p>
+      </div>
+      <div class="review-card__block">
+        <span class="review-card__label">AI feedback</span>
+        <p class="{{ item.feedback_class }}">{{ item.ai_feedback }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <form method="POST" class="verdict-form">
+    {% csrf_token %}
+    <div>
+      <label for="verdict" class="form-label">Final verdict</label>
+      <select name="verdict" id="verdict" class="form-select" required>
+        <option value="pending" {% if candidate.verdict == 'pending' %}selected{% endif %}>Pending</option>
+        <option value="pass" {% if candidate.verdict == 'pass' %}selected{% endif %}>Pass</option>
+        <option value="fail" {% if candidate.verdict == 'fail' %}selected{% endif %}>Fail</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Save verdict</button>
+  </form>
+</section>
+{% endblock %}

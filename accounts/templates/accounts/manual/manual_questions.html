@@ -1,38 +1,50 @@
-<!-- Manual Questions given by the Intereviewer -->
-{% load static %}
-<!DOCTYPE html>
-<html>
-  <head>
-    <title>Manual Questions</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-  </head>
-  <body class="bg-light">
-    <div class="container mt-5">
-      <h2>Manual Interview Questions</h2>
-      <form method="POST">
-        {% csrf_token %}
-        <div class="mb-3">
-          <label>Question</label>
-          <textarea name="question" class="form-control" required></textarea>
-        </div>
-        <div class="mb-3">
-          <label>Subject</label>
-          <input type="text" name="subject" class="form-control" required />
-        </div>
-        <button type="submit" class="btn btn-primary">Add Question</button>
-      </form>
-
-      <h3 class="mt-5">Existing Questions</h3>
-      <ul class="list-group">
-        {% for q in questions %}
-        <li class="list-group-item">{{ q.subject }}: {{ q.text }}</li>
-        {% empty %}
-        <li class="list-group-item">No questions yet.</li>
-        {% endfor %}
-      </ul>
+{% extends "accounts/base.html" %}
+{% block title %}Manual Questions{% endblock %}
+{% block content %}
+<section class="page-panel">
+  <div class="section-header">
+    <div>
+      <p class="section-header__eyebrow">Manual Entry</p>
+      <h1>Manual interview questions</h1>
     </div>
-  </body>
-</html>
+  </div>
+
+  <div class="two-column-layout">
+    <div class="page-panel page-panel--nested">
+      <form method="POST" class="clean-form">
+        {% csrf_token %}
+        <p>
+          <label for="question">Question</label>
+          <textarea name="question" id="question" class="form-control" rows="5" required></textarea>
+        </p>
+        <p>
+          <label for="subject">Subject</label>
+          <input type="text" name="subject" id="subject" class="form-control" required />
+        </p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Add question</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="page-panel page-panel--nested">
+      <h2 class="subsection-title">Existing manual questions</h2>
+      <div class="question-list">
+        {% for q in questions %}
+        <article class="question-row question-row--stacked">
+          <div class="question-row__meta">
+            <span class="chip">{{ q.subject }}</span>
+          </div>
+          <p>{{ q.text }}</p>
+        </article>
+        {% empty %}
+        <div class="empty-state">
+          <h2>No manual questions yet</h2>
+          <p>Add a question to start building the bank.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

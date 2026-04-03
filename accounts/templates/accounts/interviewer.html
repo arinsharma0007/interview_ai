@@ -1,129 +1,73 @@
-{% extends "accounts/base.html" %} {% load static %} {% block content %}
-<div class="container py-5">
-  <!-- Page Title -->
-  <div class="text-center mb-5">
-    <h1 class="display-5 fw-bold text-primary">Interviewer Dashboard</h1>
-    <p class="lead text-muted">
-      Manage interviews, assign questions, and evaluate candidates — all in one
-      place.
-    </p>
-  </div>
+{% extends "accounts/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <p class="page-intro__eyebrow">Control Center</p>
+  <h1>Interviewer dashboard</h1>
+  <p class="page-intro__copy">
+    Manage your pipeline, keep question sets clean, and move candidates through
+    the interview flow without losing context.
+  </p>
+</section>
 
-  <!-- Feature Cards -->
-  <div class="row g-4">
-    <!-- Add New Candidate -->
-    <div class="col-md-4">
-      <a href="{% url 'add_candidate' %}" class="text-decoration-none">
-        <div class="card shadow-sm h-100 text-center border-0 hover-effect">
-          <div class="card-body">
-            <i class="bi bi-person-plus display-4 text-primary"></i>
-            <h5 class="fw-bold mt-3">Add New Candidate</h5>
-            <p class="text-muted small">
-              Register a new candidate for interviews.
-            </p>
-          </div>
-        </div>
-      </a>
-    </div>
+<section class="stats-grid">
+  <article class="stat-card">
+    <span class="stat-card__label">Candidates</span>
+    <strong>{{ candidate_count }}</strong>
+    <p>Total people in the interview pipeline.</p>
+  </article>
+  <article class="stat-card">
+    <span class="stat-card__label">Questions</span>
+    <strong>{{ question_count }}</strong>
+    <p>Questions available across subjects.</p>
+  </article>
+  <article class="stat-card">
+    <span class="stat-card__label">Selected</span>
+    <strong>{{ selected_count }}</strong>
+    <p>Questions ready for assignment.</p>
+  </article>
+  <article class="stat-card">
+    <span class="stat-card__label">Completed</span>
+    <strong>{{ completed_count }}</strong>
+    <p>Candidates with recorded answers.</p>
+  </article>
+</section>
 
-    <!-- View Questions -->
-    <div class="col-md-4">
-      <a href="{% url 'question_list' %}" class="text-decoration-none">
-        <div class="card shadow-sm h-100 text-center border-0 hover-effect">
-          <div class="card-body">
-            <i class="bi bi-list-check display-4 text-success"></i>
-            <h5 class="fw-bold mt-3">View Questions</h5>
-            <p class="text-muted small">
-              Browse and manage your question bank.
-            </p>
-          </div>
-        </div>
-      </a>
-    </div>
+<section class="feature-grid">
+  <a href="{% url 'candidate_create' %}" class="feature-card">
+    <span class="feature-card__icon"><i class="bi bi-person-plus"></i></span>
+    <h2>Add candidate</h2>
+    <p>Create a candidate profile and set the interview duration.</p>
+  </a>
 
-    <!-- Generate AI Questions -->
-    <div class="col-md-4">
-      <a href="{% url 'ai_prompt' %}" class="text-decoration-none">
-        <div class="card shadow-sm h-100 text-center border-0 hover-effect">
-          <div class="card-body">
-            <i class="bi bi-cpu display-4 text-warning"></i>
-            <h5 class="fw-bold mt-3">Generate AI Questions</h5>
-            <p class="text-muted small">
-              Let AI create tailored interview questions.
-            </p>
-          </div>
-        </div>
-      </a>
-    </div>
+  <a href="{% url 'question_list' %}" class="feature-card">
+    <span class="feature-card__icon"><i class="bi bi-patch-question"></i></span>
+    <h2>Question bank</h2>
+    <p>Review, edit, and mark the questions that should be assignable.</p>
+  </a>
 
-    <!-- View Candidates -->
-    <div class="col-md-4">
-      <a href="{% url 'candidate_list' %}" class="text-decoration-none">
-        <div class="card shadow-sm h-100 text-center border-0 hover-effect">
-          <div class="card-body">
-            <i class="bi bi-people display-4 text-info"></i>
-            <h5 class="fw-bold mt-3">View Candidates</h5>
-            <p class="text-muted small">
-              Track all registered candidates easily.
-            </p>
-          </div>
-        </div>
-      </a>
-    </div>
+  <a href="{% url 'ai_prompt' %}" class="feature-card">
+    <span class="feature-card__icon"><i class="bi bi-stars"></i></span>
+    <h2>Generate AI questions</h2>
+    <p>Seed a new question set for a subject with prompt-based generation.</p>
+  </a>
 
-    <!-- Assign Questions -->
-    <div class="col-md-4">
-      <a
-        href="{% url 'select_candidate_for_assignment' %}"
-        class="text-decoration-none"
-      >
-        <div class="card shadow-sm h-100 text-center border-0 hover-effect">
-          <div class="card-body">
-            <i class="bi bi-clipboard-plus display-4 text-danger"></i>
-            <h5 class="fw-bold mt-3">Assign Questions</h5>
-            <p class="text-muted small">
-              Assign interview questions to candidates.
-            </p>
-          </div>
-        </div>
-      </a>
-    </div>
+  <a href="{% url 'candidate_list' %}" class="feature-card">
+    <span class="feature-card__icon"><i class="bi bi-people"></i></span>
+    <h2>Candidate list</h2>
+    <p>Track who is active, what subject they’re on, and their verdict status.</p>
+  </a>
 
-    <!-- View Results -->
-    <div class="col-md-4">
-      <a href="{% url 'result_list_view' %}" class="text-decoration-none">
-        <div class="card shadow-sm h-100 text-center border-0 hover-effect">
-          <div class="card-body">
-            <i class="bi bi-graph-up display-4 text-success"></i>
-            <h5 class="fw-bold mt-3">View Results</h5>
-            <p class="text-muted small">
-              Analyze performance and feedback instantly.
-            </p>
-          </div>
-        </div>
-      </a>
-    </div>
+  <a href="{% url 'select_candidate_for_assignment' %}" class="feature-card">
+    <span class="feature-card__icon"><i class="bi bi-clipboard-check"></i></span>
+    <h2>Assign questions</h2>
+    <p>Match selected questions to candidates and generate interview links.</p>
+  </a>
 
-    <!-- Logout -->
-    <div class="col-md-4">
-      <a href="{% url 'logout' %}" class="text-decoration-none">
-        <div class="card shadow-sm h-100 text-center border-0 hover-effect">
-          <div class="card-body">
-            <i class="bi bi-box-arrow-right display-4 text-secondary"></i>
-            <h5 class="fw-bold mt-3">Logout</h5>
-            <p class="text-muted small">Sign out from your account securely.</p>
-          </div>
-        </div>
-      </a>
-    </div>
-  </div>
-</div>
-
-<style>
-  .hover-effect:hover {
-    transform: translateY(-5px);
-    transition: 0.3s;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-  }
-</style>
+  <a href="{% url 'result_list_view' %}" class="feature-card">
+    <span class="feature-card__icon"><i class="bi bi-bar-chart-line"></i></span>
+    <h2>Review results</h2>
+    <p>Read answers, AI feedback, and lock in a final verdict.</p>
+  </a>
+</section>
 {% endblock %}

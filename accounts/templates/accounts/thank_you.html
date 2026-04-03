@@ -1,6 +1,11 @@
-{% extends "accounts/base.html" %} {% load static %} {% block content %}
-<div class="interview-complete-container">
-  <h2>Thank you for completing the interview!</h2>
-  <p>Your responses have been recorded.</p>
-</div>
+{% extends "accounts/base.html" %}
+{% block title %}Interview Complete{% endblock %}
+{% block content %}
+<section class="page-panel page-panel--center interview-panel">
+  <p class="section-header__eyebrow">Completed</p>
+  <h1>Interview submitted</h1>
+  <p class="section-header__subcopy">
+    Thank you. Your responses have been recorded successfully.
+  </p>
+</section>
 {% endblock %}

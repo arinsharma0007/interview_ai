@@ -1,60 +1,53 @@
-{% extends "accounts/base.html" %} {% load static %} {% block content %}
-
-<div class="container mt-5">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold">All Questions</h2>
-    <a href="{% url 'question_create' %}" class="btn btn-success">
-      ➕ Add New Question
-    </a>
-  </div>
-
-  {% if questions %} {% for question in questions %}
-  <div class="question-item d-flex justify-content-between align-items-start">
+{% extends "accounts/base.html" %}
+{% block title %}Questions{% endblock %}
+{% block content %}
+<section class="page-panel">
+  <div class="section-header">
     <div>
-      <div class="question-title">{{ question.subject }}</div>
-      <div class="question-text">{{ question.text }}</div>
-      <div class="mt-2">
-        <span
-          class="soft-badge {% if question.source_type == 'AI' %}ai{% else %}manual{% endif %}"
-        >
-          {{ question.source_type }}
-        </span>
-        {% if question.selected %}
-        <span class="soft-badge selected">Selected</span>
-        {% else %}
-        <span class="soft-badge not-selected">Not Selected</span>
-        {% endif %}
-      </div>
+      <p class="section-header__eyebrow">Question Bank</p>
+      <h1>All questions</h1>
     </div>
-    <div class="d-flex flex-column gap-1">
-      {% if question.selected %}
-      <a
-        href="{% url 'toggle_selected' question.pk %}"
-        class="btn btn-outline-secondary action-btn"
-        >Unselect</a
+    <div class="section-header__actions">
+      <a href="{% url 'manual_questions' %}" class="btn btn-outline-secondary"
+        >Manual entry</a
       >
-      {% else %}
-      <a
-        href="{% url 'toggle_selected' question.pk %}"
-        class="btn btn-outline-primary action-btn"
-        >Select</a
-      >
-      {% endif %}
-      <a
-        href="{% url 'question_edit' question.pk %}"
-        class="btn btn-warning action-btn"
-        >Edit</a
-      >
-      <a
-        href="{% url 'question_delete' question.pk %}"
-        class="btn btn-danger action-btn"
-        >Delete</a
+      <a href="{% url 'question_create' %}" class="btn btn-primary"
+        >Add question</a
       >
     </div>
   </div>
-  {% endfor %} {% else %}
-  <p class="text-center text-muted">No questions available.</p>
-  {% endif %}
-</div>
 
+  {% if questions %}
+  <div class="question-list">
+    {% for question in questions %}
+    <article class="question-row">
+      <div class="question-row__content">
+        <div class="question-row__meta">
+          <span class="chip">{{ question.subject }}</span>
+          <span class="chip chip--muted">{{ question.source_type }}</span>
+          {% if question.selected %}
+          <span class="chip chip--success">Selected</span>
+          {% else %}
+          <span class="chip chip--warning">Not selected</span>
+          {% endif %}
+        </div>
+        <p>{{ question.text }}</p>
+      </div>
+      <div class="question-row__actions">
+        <a href="{% url 'toggle_selected' question.pk %}" class="btn btn-sm btn-outline-primary">
+          {% if question.selected %}Unselect{% else %}Select{% endif %}
+        </a>
+        <a href="{% url 'question_edit' question.pk %}" class="btn btn-sm btn-outline-dark">Edit</a>
+        <a href="{% url 'question_delete' question.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h2>No questions yet</h2>
+    <p>Create your first question or generate a batch with AI.</p>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}

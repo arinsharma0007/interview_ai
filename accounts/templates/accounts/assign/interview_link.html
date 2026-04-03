@@ -1,34 +1,29 @@
+{% extends "accounts/base.html" %}
+{% block title %}Interview Link{% endblock %}
+{% block content %}
+<section class="page-panel page-panel--center">
+  <p class="section-header__eyebrow">Ready to Share</p>
+  <h1>Interview link for {{ candidate.name }}</h1>
+  <p class="section-header__subcopy">
+    Send this link to the candidate to start the interview.
+  </p>
+
+  <div class="link-box">
+    <code id="interviewLink">{{ link }}</code>
+    <button type="button" class="btn btn-primary" onclick="copyLink()">Copy link</button>
+  </div>
+
+  <div id="copyToast" class="copy-toast">Interview link copied.</div>
+</section>
+
 <script>
   function copyLink() {
     const linkText = document.getElementById("interviewLink").innerText;
-    navigator.clipboard
-      .writeText(linkText)
-      .then(() => {
-        // Show toast
-        const toast = document.getElementById("copyToast");
-        toast.classList.add("show");
-
-        // Hide toast after 2 seconds
-        setTimeout(() => {
-          toast.classList.remove("show");
-        }, 2000);
-      })
-      .catch((err) => {
-        console.error("Failed to copy link: ", err);
-      });
+    navigator.clipboard.writeText(linkText).then(() => {
+      const toast = document.getElementById("copyToast");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    });
   }
 </script>
-
-{% extends "accounts/base.html" %} {% load static %} {% block content %}
-<div class="link-page-container">
-  <h4>Interview Link for {{ candidate.name }}</h4>
-  <p>Share this link with the candidate to start the interview:</p>
-  <div class="link-page-code-wrapper">
-    <code id="interviewLink" class="link-page-code">{{ link }}</code>
-    <button class="link-page-copy-btn" onclick="copyLink()">📋 Copy</button>
-  </div>
-</div>
-
-<!-- Toast notification -->
-<div id="copyToast" class="copy-toast">✅ Interview link copied!</div>
 {% endblock %}

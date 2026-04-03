@@ -1,35 +1,35 @@
-{% extends "accounts/base.html" %} {% load static %} {% block content %}
-<body>
-  <div class="container">
-    <div class="prompt-card">
-      <h3 class="mb-4 text-center text-primary">Enter AI Prompt</h3>
-      <form action="{% url 'generate_ai_questions' %}" method="POST">
-        {% csrf_token %}
-        <div class="mb-3">
-          <label for="prompt" class="form-label">Prompt</label>
-          <textarea
-            name="prompt"
-            id="prompt"
-            class="form-control"
-            placeholder="Enter your prompt here..."
-            rows="4"
-            required
-          ></textarea>
-        </div>
-        <div class="mb-3">
-          <label for="subject" class="form-label">Subject</label>
-          <textarea
-            name="subject"
-            id="subject"
-            class="form-control"
-            placeholder="Enter subject..."
-            rows="1"
-            required
-          ></textarea>
-        </div>
-        <button class="btn btn-primary w-100">Generate Questions</button>
-      </form>
+{% extends "accounts/base.html" %}
+{% block title %}Generate AI Questions{% endblock %}
+{% block content %}
+<section class="form-shell">
+  <div class="section-header section-header--stack">
+    <div>
+      <p class="section-header__eyebrow">AI Question Generator</p>
+      <h1>Generate a fresh question set</h1>
+      <p class="section-header__subcopy">
+        Describe the style or difficulty you want, and the app will create five interview questions.
+      </p>
     </div>
   </div>
-</body>
+
+  <div class="page-panel">
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+    <form action="{% url 'generate_ai_questions' %}" method="POST" class="clean-form">
+      {% csrf_token %}
+      <p>
+        <label for="prompt">Prompt guidance</label>
+        <textarea name="prompt" id="prompt" rows="4" class="form-control" placeholder="Example: practical mid-level questions focused on debugging and reasoning" required></textarea>
+      </p>
+      <p>
+        <label for="subject">Subject</label>
+        <input name="subject" id="subject" class="form-control" placeholder="Example: Django" required />
+      </p>
+      <div class="form-actions">
+        <button class="btn btn-primary">Generate questions</button>
+      </div>
+    </form>
+  </div>
+</section>
 {% endblock %}

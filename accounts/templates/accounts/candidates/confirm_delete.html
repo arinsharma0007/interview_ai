@@ -1,18 +1,17 @@
-{% extends "accounts/base.html" %} {% load static %} {% block content %}
-<div class="confirm-delete-container">
-  <h2>Confirm Deletion</h2>
-  <p>
-    Are you sure you want to delete candidate:
-    <strong>{{ candidate.name }}</strong>?
+{% extends "accounts/base.html" %}
+{% block title %}Delete Candidate{% endblock %}
+{% block content %}
+<section class="page-panel page-panel--center">
+  <p class="section-header__eyebrow">Delete Candidate</p>
+  <h1>Remove {{ candidate.name }}?</h1>
+  <p class="section-header__subcopy">
+    This will also remove interview answers tied to this candidate.
   </p>
-  <form method="POST">
-    {% csrf_token %}
-    <div class="button-group">
-      <button type="submit" class="btn btn-danger btn-lg">Delete</button>
-      <a href="{% url 'candidate_list' %}" class="btn btn-secondary btn-lg">Cancel</a>
-    </div>
-  </form>
-</div>
 
-  {% endblock %}
-</body>
+  <form method="POST" class="form-actions form-actions--center">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Delete candidate</button>
+    <a href="{% url 'candidate_list' %}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</section>
+{% endblock %}

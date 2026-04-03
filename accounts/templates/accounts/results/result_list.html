@@ -1,26 +1,30 @@
-{% extends "accounts/base.html" %} {% load static %} {% block content %}
-
-<body>
-  <div class="container mt-5">
-    <h2 class="text-center mb-4">Candidate Results</h2>
-    <div class="list-group">
-      {% for candidate in candidates %}
-      <div
-        class="list-group-item d-flex justify-content-between align-items-center"
-      >
-        <div>
-          <strong>{{ candidate.name }}</strong> – {{ candidate.subject }}
-        </div>
-        <a
-          href="{% url 'result_detail_view' candidate.candidate_id %}"
-          class="btn btn-outline-primary btn-sm"
-          >View Result</a
-        >
-      </div>
-      {% empty %}
-      <p class="text-muted">No candidates found.</p>
-      {% endfor %}
+{% extends "accounts/base.html" %}
+{% block title %}Results{% endblock %}
+{% block content %}
+<section class="page-panel">
+  <div class="section-header section-header--stack">
+    <div>
+      <p class="section-header__eyebrow">Review</p>
+      <h1>Candidate results</h1>
     </div>
   </div>
-</body>
+
+  <div class="candidate-cards">
+    {% for candidate in candidates %}
+    <article class="mini-card">
+      <div>
+        <h2>{{ candidate.name }}</h2>
+        <p>{{ candidate.subject }}</p>
+        <small>{{ candidate.answer_count }} answers submitted</small>
+      </div>
+      <a href="{% url 'result_detail_view' candidate.candidate_id %}" class="btn btn-primary">View result</a>
+    </article>
+    {% empty %}
+    <div class="empty-state">
+      <h2>No completed interviews</h2>
+      <p>Results will appear here once candidates submit answers.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

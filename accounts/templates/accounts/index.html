@@ -1,73 +1,37 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Interview System</title>
+    <title>InterviewFlow</title>
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
       rel="stylesheet"
     />
-    <style>
-      body {
-        background: linear-gradient(120deg, #6a11cb 0%, #2575fc 100%);
-        color: white;
-        font-family: Arial, sans-serif;
-      }
-      .hero-section {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: 40px;
-      }
-      .hero-content h1 {
-        font-size: 3rem;
-        font-weight: bold;
-      }
-      .hero-content p {
-        font-size: 1.2rem;
-        margin-top: 15px;
-        color: #e0e0e0;
-      }
-      .btn-dashboard {
-        margin-top: 25px;
-        padding: 12px 30px;
-        font-size: 1.2rem;
-        font-weight: bold;
-        border-radius: 50px;
-        transition: all 0.3s ease;
-      }
-      .btn-dashboard:hover {
-        transform: scale(1.05);
-        box-shadow: 0px 4px 15px rgba(255, 255, 255, 0.3);
-      }
-    </style>
+    <link rel="stylesheet" href="{% static 'accounts/css/style_v2.css' %}" />
   </head>
-  <body>
-    <div class="hero-section">
-      <div class="hero-content">
+  <body class="landing-body">
+    <section class="landing-hero">
+      <div class="landing-hero__panel">
         <img
           src="{% static 'accounts/images/logo.png' %}"
-          alt="Logo"
-          class="mb-4"
-          style="width: 120px"
+          alt="InterviewFlow logo"
+          class="landing-hero__logo"
         />
-        <h1>Welcome to the Interview System</h1>
-        <p>
-          Manage candidates, assign questions, and evaluate results — all in one
-          place.
+        <p class="landing-hero__eyebrow">Interview management workspace</p>
+        <h1>Run structured interviews without the messy handoffs.</h1>
+        <p class="landing-hero__copy">
+          Build a question bank, assign candidates, send interview links, and
+          review answers with AI support in one place.
         </p>
-        <a
-          href="{% url 'interviewer' %}"
-          class="btn btn-light text-primary btn-dashboard"
-        >
-          🚀 Go to Dashboard
-        </a>
+        <div class="landing-hero__actions">
+          <a href="{% url 'login' %}" class="btn btn-light btn-lg">Login</a>
+          <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg"
+            >Create account</a
+          >
+        </div>
       </div>
-    </div>
+    </section>
   </body>
 </html>

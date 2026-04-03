@@ -1,37 +1,44 @@
-{% extends "accounts/base.html" %} {% load static %} {% block content %}
-<div class="container mt-5">
-  <h3>Assign Questions to {{ candidate.name }}</h3>
-  <form method="POST">
-    {% csrf_token %}
-    <div class="mb-3">
-      {% for question in questions %}
-      <div class="form-check">
-        <input
-          class="form-check-input"
-          type="checkbox"
-          name="questions"
-          value="{{ question.id }}"
-          {%
-          if
-          question
-          in
-          candidate.assigned_questions.all
-          %}checked{%
-          endif
-          %}
-        />
-        <label class="form-check-label">{{ question.text }}</label>
-      </div>
-      {% empty %}
-      <p>No questions available.</p>
-      {% endfor %}
+{% extends "accounts/base.html" %}
+{% block title %}Assign Questions{% endblock %}
+{% block content %}
+<section class="page-panel">
+  <div class="section-header section-header--stack">
+    <div>
+      <p class="section-header__eyebrow">Assignment</p>
+      <h1>Assign questions to {{ candidate.name }}</h1>
+      <p class="section-header__subcopy">
+        Showing selected questions for <strong>{{ candidate.subject }}</strong>.
+      </p>
     </div>
-    <button type="submit" class="btn btn-success btn4">Assign Selected</button>
-    <a
-      href="{% url 'select_candidate_for_assignment' %}"
-      class="btn btn-secondary"
-      >Back</a
-    >
+  </div>
+
+  <form method="POST" class="selection-list">
+    {% csrf_token %}
+    {% for question in questions %}
+    <label class="selection-item">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        name="questions"
+        value="{{ question.id }}"
+        {% if question.id in assigned_ids %}checked{% endif %}
+      />
+      <span>
+        <strong>{{ question.text }}</strong>
+        <small>{{ question.source_type }} question</small>
+      </span>
+    </label>
+    {% empty %}
+    <div class="empty-state">
+      <h2>No selected questions found</h2>
+      <p>Mark some questions as selected in the question bank first.</p>
+    </div>
+    {% endfor %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save assignment</button>
+      <a href="{% url 'select_candidate_for_assignment' %}" class="btn btn-outline-secondary">Back</a>
+    </div>
   </form>
-</div>
+</section>
 {% endblock %}

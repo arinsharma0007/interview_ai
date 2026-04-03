@@ -1,63 +1,53 @@
-{% extends "accounts/base.html" %} {% load static%} {% block content %}
-  </head>
-
-  <body>
-    <div class="container py-5">
-      <div class="card shadow-lg rounded-4">
-        <div
-          class="card-header bg-primary text-white d-flex justify-content-between align-items-center"
-        >
-          <h4 class="mb-0">Candidate List</h4>
-          <a href="{% url 'add_candidate' %}" class="btn btn-light btn-sm"
-            >+ Add Candidate</a
-          >
-        </div>
-
-        <div class="card-body">
-          <div class="table-responsive">
-            <table
-              class="table table-hover table-bordered align-middle text-center"
-            >
-              <thead class="table-dark">
-                <tr>
-                  <th>Name</th>
-                  <th>Subject</th>
-                  <th>Interview Type</th>
-                  <th>Registered On</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for candidate in candidates %}
-                <tr>
-                  <td>{{ candidate.name }}</td>
-                  <td>{{ candidate.subject }}</td>
-                  <td>{{ candidate.interview_type }}</td>
-                  <td>{{ candidate.registration_date|date:"d M Y, H:i" }}</td>
-                  <td>
-                    <a
-                      href="{% url 'candidate_edit' candidate.pk %}"
-                      class="btn btn-sm btn-outline-success me-2 "
-                      >Edit</a
-                    >
-                    <a
-                      href="{% url 'candidate_delete' candidate.pk %}"
-                      class="btn btn-sm btn-outline-danger"
-                      >Delete</a
-                    >
-                  </td>
-                </tr>
-                {% empty %}
-                <tr>
-                  <td colspan="5" class="text-muted">No candidates found.</td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+{% extends "accounts/base.html" %}
+{% block title %}Candidates{% endblock %}
+{% block content %}
+<section class="page-panel">
+  <div class="section-header">
+    <div>
+      <p class="section-header__eyebrow">Pipeline</p>
+      <h1>Candidates</h1>
     </div>
-  </body>
-{% endblock %}
+    <a href="{% url 'candidate_create' %}" class="btn btn-primary">Add candidate</a>
+  </div>
 
+  <div class="table-shell">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Subject</th>
+          <th>Interview type</th>
+          <th>Duration</th>
+          <th>Verdict</th>
+          <th>Registered</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for candidate in candidates %}
+        <tr>
+          <td class="fw-semibold">{{ candidate.name }}</td>
+          <td>{{ candidate.subject }}</td>
+          <td>{{ candidate.get_interview_type_display }}</td>
+          <td>{{ candidate.duration_minutes }} min</td>
+          <td>
+            <span class="chip {% if candidate.verdict == 'pass' %}chip--success{% elif candidate.verdict == 'fail' %}chip--danger{% else %}chip--muted{% endif %}">
+              {{ candidate.get_verdict_display }}
+            </span>
+          </td>
+          <td>{{ candidate.registration_date|date:"d M Y, H:i" }}</td>
+          <td class="text-end">
+            <a href="{% url 'candidate_edit' candidate.pk %}" class="btn btn-sm btn-outline-dark">Edit</a>
+            <a href="{% url 'candidate_delete' candidate.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-4">No candidates found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

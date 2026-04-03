@@ -1,41 +1,30 @@
-{% extends "accounts/base.html" %} {% load static%} {% block content %}
-<div class="container mt-4">
-  <h2>Add New Candidate</h2>
-  {% if error %}
-  <div class="alert alert-danger">{{ error }}</div>
-  {% endif %}
-  <form method="POST">
-    {% csrf_token %}
-    <div class="mb-3">
-      <label>Name</label>
-      <input type="text" name="name" class="form-control" required />
+{% extends "accounts/base.html" %}
+{% block title %}Add Candidate{% endblock %}
+{% block content %}
+<section class="form-shell">
+  <div class="section-header section-header--stack">
+    <div>
+      <p class="section-header__eyebrow">Candidate Setup</p>
+      <h1>Add a candidate</h1>
     </div>
-    <div class="mb-3">
-      <label>Subject</label>
-      <input type="text" name="subject" class="form-control" required />
-    </div>
-    <div class="mb-3">
-      <label>Interview Type</label>
-      <select name="interview_type" class="form-select" required>
-        <option value="AI">AI</option>
-        <option value="Manual">Manual</option>
-      </select>
-    </div>
-    <div class="mb-3">
-      <label>Duration (minutes)</label>
-      <input
-        type="number"
-        name="duration_minutes"
-        class="form-control"
-        required
-      />
-    </div>
-    <button type="submit" class="btn btn-primary">Add Candidate</button>
-  </form>
-  {% if candidate %}
-  <div class="alert alert-success mt-3">
-    Candidate <strong>{{ candidate.name }}</strong> added successfully!
   </div>
-  {% endif %}
-</div>
+
+  <div class="page-panel">
+    <form method="POST" class="clean-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save candidate</button>
+        <a href="{% url 'candidate_list' %}" class="btn btn-outline-secondary">View candidates</a>
+      </div>
+    </form>
+
+    {% if candidate %}
+    <div class="success-strip">
+      <strong>{{ candidate.name }}</strong> was added successfully. You can assign
+      questions next.
+    </div>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}
