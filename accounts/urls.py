@@ -29,6 +29,7 @@ urlpatterns = [
      path('candidates/create/' , views.candidate_create , name = "candidate_create"),
      path('candidate/<int:pk>/edit/' , views.candidate_edit , name = "candidate_edit"),
      path('candidate/<int:pk>/delete/' , views.candidate_delete , name = "candidate_delete"),
+     path('candidate/<int:pk>/resume/', views.download_candidate_resume, name='download_candidate_resume'),
 
     # Manual
     path("manual_questions/", views.manual_questions_view, name="manual_questions"), # For addition of manual question
@@ -37,8 +38,8 @@ urlpatterns = [
     
      path('ai-questions/', views.ai_prompt_view, name='ai_prompt'),
      path('ai-questions/generate/', views.generate_ai_questions, name='generate_ai_questions'),
-     path('interviewee/<int:candidate_id>/question/<int:question_id>/', views.interviewee_question_view, name='interviewee_question_view'),
-     path("interviewee/<int:candidate_id>/start/", views.interview_start_view, name="interview_start_view"),
+     path('interviewee/<uuid:interview_token>/question/<int:question_id>/', views.interviewee_question_view, name='interviewee_question_view'),
+     path("interviewee/<uuid:interview_token>/start/", views.interview_start_view, name="interview_start_view"),
      path('interviewee/thank-you/', views.thank_you_view, name='thank_you'),
 
 

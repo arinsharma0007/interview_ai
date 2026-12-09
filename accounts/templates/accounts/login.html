@@ -4,48 +4,80 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Login | Interview System</title>
+    <meta name="theme-color" content="#f5f7fc" />
+    <title>Sign in | Interview AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="{% static 'accounts/css/style_v2.css' %}?v=20260403" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'accounts/css/style_v2.css' %}?v=20261025" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
   </head>
-  <body>
-    <main class="auth-screen">
-      <section class="auth-card">
-        <h3 class="auth-title">Welcome back</h3>
-        <p class="auth-subtitle">Sign in to continue managing interviews.</p>
-
-        {% if error %}
-        <div class="alert alert-danger">{{ error }}</div>
-        {% endif %}
-
-        <form method="POST" class="row g-3">
-          {% csrf_token %}
-          <div class="col-12">
-            <label class="form-label">Username</label>
-            <input type="text" name="username" class="form-control" required />
+  <body class="auth-body">
+    <main class="auth-screen auth-screen-redesigned">
+      <div class="auth-layout">
+        <section class="auth-story" aria-label="Interview AI workspace">
+          <a class="auth-brand" href="{% url 'login' %}">
+            <img src="{% static 'accounts/images/logo.png' %}" alt="" />
+            <span>Interview AI</span>
+          </a>
+          <div class="auth-story-copy">
+            <span class="auth-eyebrow"><i class="bi bi-stars"></i> INTERVIEW WORKSPACE</span>
+            <h1>Better interviews.<br /><span>Clearer decisions.</span></h1>
+            <p>Prepare tailored questions, meet candidates, and review every interview in one focused workspace.</p>
           </div>
-          <div class="col-12">
-            <label class="form-label">Password</label>
-            <input type="password" name="password" class="form-control" required />
-          </div>
-          <div class="col-12 mt-1">
-            <button type="submit" class="btn btn-primary w-100">Login</button>
-          </div>
-        </form>
+          <div class="auth-story-footer"><i class="bi bi-shield-check"></i> A private workspace for your hiring team</div>
+          <div class="auth-decoration auth-decoration-one"></div>
+          <div class="auth-decoration auth-decoration-two"></div>
+        </section>
 
-        <p class="text-center text-muted mt-3 mb-0">
-          New here? <a href="{% url 'register' %}">Create an account</a>
-        </p>
-      </section>
+        <section class="auth-panel" aria-labelledby="loginTitle">
+          <div class="auth-panel-inner">
+            <div class="auth-mobile-brand"><img src="{% static 'accounts/images/logo.png' %}" alt="" /><span>Interview AI</span></div>
+            <span class="auth-panel-kicker">WELCOME BACK</span>
+            <h2 id="loginTitle">Sign in to your account</h2>
+            <p class="auth-panel-subtitle">Sign in with the username and password for your workspace account.</p>
+
+            {% for message in messages %}
+            <div class="auth-success" role="status"><i class="bi bi-check-circle-fill"></i><div>{{ message }}</div></div>
+            {% endfor %}
+            {% if form.non_field_errors %}
+            <div class="auth-error" role="alert"><i class="bi bi-exclamation-circle-fill"></i><div>{{ form.non_field_errors }}</div></div>
+            {% endif %}
+
+            <form method="post" class="auth-form" novalidate>
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ next }}" />
+              <div class="auth-field">
+                <label for="id_username">Username</label>
+                <div class="auth-input-wrap"><i class="bi bi-person"></i><input id="id_username" name="username" type="text" value="{{ form.username.value|default_if_none:'' }}" placeholder="Your username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus /></div>
+                {% for error in form.username.errors %}<p class="auth-field-error">{{ error }}</p>{% endfor %}
+              </div>
+              <div class="auth-field">
+                <label for="id_password">Password</label>
+                <div class="auth-input-wrap"><i class="bi bi-lock"></i><input id="id_password" name="password" type="password" placeholder="Your password" autocomplete="current-password" required /><button class="auth-password-toggle" type="button" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye"></i></button></div>
+                {% for error in form.password.errors %}<p class="auth-field-error">{{ error }}</p>{% endfor %}
+              </div>
+              <button class="auth-submit" type="submit"><span>Sign in</span><i class="bi bi-arrow-right"></i></button>
+            </form>
+
+            <p class="auth-register-prompt">New to Interview AI? <a href="{% url 'register' %}">Create an account</a></p>
+            <p class="auth-security-note"><i class="bi bi-shield-lock"></i> Your account is protected with secure sign-in.</p>
+          </div>
+        </section>
+      </div>
     </main>
+    <script>
+      document.querySelectorAll(".auth-password-toggle").forEach((button) => {
+        button.addEventListener("click", () => {
+          const input = button.parentElement.querySelector("input");
+          const show = input.type === "password";
+          input.type = show ? "text" : "password";
+          button.setAttribute("aria-pressed", String(show));
+          button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+          button.innerHTML = `<i class="bi bi-eye${show ? '-slash' : ''}"></i>`;
+        });
+      });
+    </script>
   </body>
 </html>

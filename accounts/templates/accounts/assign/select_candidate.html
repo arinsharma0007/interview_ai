@@ -1,28 +1,33 @@
 {% extends "accounts/base.html" %}
-{% block title %}Assign Candidate | Interview System{% endblock %}
+{% block title %}Choose Candidate | Interview AI{% endblock %}
 {% block content %}
-<div class="page-header">
-  <span class="page-kicker"><i class="bi bi-person-check"></i> Assignment</span>
-  <h2 class="page-title">Select Candidate</h2>
-  <p class="page-subtitle">Choose a candidate to assign interview questions.</p>
+<div class="page-header assignment-page-header">
+  <div><span class="page-kicker"><i class="bi bi-send-check"></i> Interview setup · Step 1 of 2</span><h2 class="page-title">Choose your candidate</h2><p class="page-subtitle">Start with a candidate, then build a tailored interview question set.</p></div>
+  <a href="{% url 'candidate_create' %}" class="btn btn-outline-primary"><i class="bi bi-person-plus"></i> Add candidate</a>
 </div>
 
-<div class="surface-card p-3 p-md-4">
-  <ul class="list-group list-group-flush">
+<section class="assignment-intro-banner">
+  <span class="assignment-intro-icon"><i class="bi bi-person-lines-fill"></i></span>
+  <div><strong>Personalize the interview</strong><p>We’ll bring up questions related to the candidate’s subject and keep their current assignment ready to edit.</p></div>
+  <span class="assignment-step-count"><i class="bi bi-people"></i> {{ candidates|length }} shown</span>
+</section>
+
+<form method="get" class="assignment-candidate-search">
+  <label for="candidateSearch"><i class="bi bi-search"></i><input id="candidateSearch" name="q" type="search" value="{{ search_query }}" placeholder="Find a candidate by name or subject" /></label>
+  <button class="question-filter-submit" type="submit"><i class="bi bi-search"></i> Search</button>
+  {% if search_query %}<a class="question-filter-clear" href="{% url 'select_candidate_for_assignment' %}">Clear</a>{% endif %}
+</form>
+
+<div class="assignment-candidate-grid">
     {% for candidate in candidates %}
-    <li class="list-group-item d-flex justify-content-between align-items-center">
-      <span><strong>{{ candidate.name }}</strong> - {{ candidate.subject }}</span>
-      {% if candidate.candidate_id %}
-      <a href="{% url 'assign_questions' candidate.candidate_id %}" class="btn btn-success btn-sm">Assign</a>
-      {% else %}
-      <span class="text-danger fw-semibold">No ID</span>
-      {% endif %}
-    </li>
+    <article class="assignment-candidate-card">
+      <div class="assignment-candidate-card-head"><span class="assignment-candidate-avatar">{{ candidate.name|slice:":1"|upper }}</span><span class="assignment-candidate-type"><i class="bi bi-camera-video"></i> {{ candidate.get_interview_type_display }}</span></div>
+      <div class="assignment-candidate-info"><h3>{{ candidate.name }}</h3><p><i class="bi bi-bookmark"></i> {{ candidate.subject }}</p></div>
+      <div class="assignment-candidate-meta"><span><i class="bi bi-clock"></i> {{ candidate.duration_minutes }} min</span><span><i class="bi bi-card-checklist"></i> {{ candidate.assigned_question_count }} assigned</span></div>
+      <a href="{% url 'assign_questions' candidate.candidate_id %}" class="assignment-candidate-cta">{% if candidate.assigned_question_count %}Review question set{% else %}Build question set{% endif %}<i class="bi bi-arrow-right"></i></a>
+    </article>
     {% empty %}
-    <li class="list-group-item">
-      <div class="empty-state">No candidates found.</div>
-    </li>
+    <div class="assignment-empty"><span><i class="bi bi-person-plus"></i></span><strong>{% if search_query %}No candidate matches your search{% else %}No candidates to assign yet{% endif %}</strong><p>{% if search_query %}Try a different name or subject, or clear your search.{% else %}Add a candidate first, then create their interview question set.{% endif %}</p>{% if search_query %}<a href="{% url 'select_candidate_for_assignment' %}" class="btn btn-outline-primary btn-sm">Clear search</a>{% else %}<a href="{% url 'candidate_create' %}" class="btn btn-primary btn-sm">Add first candidate</a>{% endif %}</div>
     {% endfor %}
-  </ul>
 </div>
 {% endblock %}

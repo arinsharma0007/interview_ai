@@ -18,17 +18,80 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="{% static 'accounts/css/style_v2.css' %}?v=20260403" />
+    <link rel="stylesheet" href="{% static 'accounts/css/style_v2.css' %}?v=20261121" />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
     />
+    {% if user.is_authenticated %}
+    <script>
+      try {
+        if (localStorage.getItem("interviewSidebarCollapsed-{{ user.pk }}") === "true") {
+          document.documentElement.classList.add("sidebar-pref-collapsed");
+        }
+      } catch (_) {}
+    </script>
+    {% endif %}
     {% block extra_head %}{% endblock %}
   </head>
-  <body class="app-body">
+  <body class="app-body{% if user.is_authenticated %} workspace-body{% endif %}{% block body_class %}{% endblock %}">
     <div class="app-bg-orb app-bg-orb-1"></div>
     <div class="app-bg-orb app-bg-orb-2"></div>
 
+    {% if user.is_authenticated %}
+    <div class="workspace-layout">
+      <aside class="workspace-sidebar" id="workspaceSidebar" aria-label="Main navigation">
+        <a class="workspace-brand" href="{% url 'interviewer' %}">
+          <img src="{% static 'accounts/images/logo.png' %}" alt="" class="workspace-logo" />
+          <span><strong>Interview AI</strong><small>Hiring workspace</small></span>
+        </a>
+
+        <div class="sidebar-section-label">WORKSPACE</div>
+        <nav class="workspace-nav">
+          <a href="{% url 'interviewer' %}" class="workspace-nav-link{% if request.resolver_match.url_name == 'interviewer' %} active{% endif %}">
+            <i class="bi bi-grid-1x2-fill"></i><span>Overview</span>
+          </a>
+          <a href="{% url 'candidate_list' %}" class="workspace-nav-link{% if request.resolver_match.url_name == 'candidate_list' or request.resolver_match.url_name == 'candidate_create' or request.resolver_match.url_name == 'candidate_edit' or request.resolver_match.url_name == 'candidate_delete' or request.resolver_match.url_name == 'add_candidate' or request.resolver_match.url_name == 'download_candidate_resume' %} active{% endif %}">
+            <i class="bi bi-people-fill"></i><span>Candidates</span>
+          </a>
+          <a href="{% url 'question_list' %}" class="workspace-nav-link{% if request.resolver_match.url_name == 'question_list' or request.resolver_match.url_name == 'question_create' or request.resolver_match.url_name == 'question_edit' or request.resolver_match.url_name == 'question_delete' or request.resolver_match.url_name == 'toggle_selected' %} active{% endif %}">
+            <i class="bi bi-card-checklist"></i><span>Question bank</span>
+          </a>
+          <a href="{% url 'ai_prompt' %}" class="workspace-nav-link{% if request.resolver_match.url_name == 'ai_prompt' %} active{% endif %}">
+            <i class="bi bi-stars"></i><span>Generate with AI</span><span class="nav-ai-tag">AI</span>
+          </a>
+          <a href="{% url 'select_candidate_for_assignment' %}" class="workspace-nav-link{% if request.resolver_match.url_name == 'select_candidate_for_assignment' or request.resolver_match.url_name == 'assign_questions' or request.resolver_match.url_name == 'generate_interview_link' %} active{% endif %}">
+            <i class="bi bi-send-check-fill"></i><span>Assign questions</span>
+          </a>
+          <a href="{% url 'result_list_view' %}" class="workspace-nav-link{% if request.resolver_match.url_name == 'result_list_view' or request.resolver_match.url_name == 'result_detail_view' %} active{% endif %}">
+            <i class="bi bi-bar-chart-line-fill"></i><span>Interview results</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-user">
+          <span class="sidebar-avatar">{{ user.username|slice:":1"|upper }}</span>
+          <span class="sidebar-user-name"><strong>{{ user.get_short_name|default:user.username }}</strong><small>Interviewer</small></span>
+        </div>
+        <form action="{% url 'logout' %}" method="post" class="sidebar-logout-form">
+          {% csrf_token %}
+          <button type="submit" class="workspace-nav-link sidebar-signout">
+            <i class="bi bi-box-arrow-left"></i><span>Sign out</span>
+          </button>
+        </form>
+      </aside>
+
+      <div class="workspace-main">
+        <header class="workspace-topbar">
+          <button class="sidebar-toggle" type="button" aria-label="Hide navigation" title="Toggle sidebar" aria-controls="workspaceSidebar" aria-expanded="true">
+            <i class="bi bi-layout-sidebar-inset desktop-sidebar-icon"></i>
+            <i class="bi bi-list mobile-menu-icon"></i>
+          </button>
+          <div class="topbar-context"><span class="topbar-dot"></span>Interview workspace</div>
+          <div class="topbar-date"><i class="bi bi-calendar3"></i> {% now "l, F j" %}</div>
+        </header>
+        <main class="workspace-content">
+    {% else %}
     <nav class="navbar navbar-expand-lg app-navbar">
       <div class="container app-shell px-3 px-md-4">
         <a class="navbar-brand app-brand" href="{% url 'interviewer' %}">
@@ -46,10 +109,73 @@
     </nav>
 
     <main class="container app-shell page-shell px-3 px-md-4 py-4 py-md-5">
-      {% block content %}{% endblock %}
-    </main>
+    {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    {% if user.is_authenticated %}
+      </div>
+    </div>
+    <button class="workspace-backdrop" type="button" aria-label="Close navigation"></button>
+    {% endif %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    {% if user.is_authenticated %}
+    <script>
+      (() => {
+        const body = document.body;
+        const toggle = document.querySelector(".sidebar-toggle");
+        const backdrop = document.querySelector(".workspace-backdrop");
+        const desktop = window.matchMedia("(min-width: 901px)");
+        const setMobileOpen = (open) => {
+          body.classList.toggle("sidebar-open", open);
+          toggle.setAttribute("aria-expanded", String(open));
+          toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+        };
+        if (desktop.matches) {
+          const isExpanded = !document.documentElement.classList.contains("sidebar-pref-collapsed");
+          toggle.setAttribute("aria-expanded", String(isExpanded));
+          toggle.setAttribute("aria-label", isExpanded ? "Hide navigation" : "Show navigation");
+        } else {
+          setMobileOpen(false);
+        }
+        const closeSidebar = () => {
+          setMobileOpen(false);
+        };
+        toggle.addEventListener("click", () => {
+          if (desktop.matches) {
+            const collapsed = !document.documentElement.classList.contains("sidebar-pref-collapsed");
+            document.documentElement.classList.toggle("sidebar-pref-collapsed", collapsed);
+            toggle.setAttribute("aria-expanded", String(!collapsed));
+            toggle.setAttribute("aria-label", collapsed ? "Show navigation" : "Hide navigation");
+            try {
+              localStorage.setItem("interviewSidebarCollapsed-{{ user.pk }}", String(collapsed));
+            } catch (_) {}
+          } else {
+            setMobileOpen(!body.classList.contains("sidebar-open"));
+          }
+        });
+        backdrop.addEventListener("click", closeSidebar);
+        document.querySelectorAll(".workspace-nav-link").forEach((link) => {
+          link.addEventListener("click", () => {
+            if (!desktop.matches) closeSidebar();
+          });
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !desktop.matches) closeSidebar();
+        });
+        desktop.addEventListener("change", () => {
+          if (desktop.matches) {
+            body.classList.remove("sidebar-open");
+            const isExpanded = !document.documentElement.classList.contains("sidebar-pref-collapsed");
+            toggle.setAttribute("aria-expanded", String(isExpanded));
+            toggle.setAttribute("aria-label", isExpanded ? "Hide navigation" : "Show navigation");
+          } else {
+            setMobileOpen(false);
+          }
+        });
+      })();
+    </script>
+    {% endif %}
     {% block extra_scripts %}{% endblock %}
   </body>
 </html>

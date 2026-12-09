@@ -1,92 +1,169 @@
-{% extends "accounts/base.html" %}
-{% block title %}Interview Question{% endblock %}
-
-{% block extra_head %}
-<script>
-  let timerDuration = parseInt("{{ remaining_seconds|default:0 }}", 10);
-
-  function startTimer() {
-    const timerDisplay = document.getElementById("timer");
-    if (!timerDisplay) {
-      return;
-    }
-
-    const countdown = setInterval(() => {
-      let minutes = Math.floor(timerDuration / 60);
-      let seconds = timerDuration % 60;
-
-      timerDisplay.innerText = `${minutes.toString().padStart(2, "0")}:${seconds
-        .toString()
-        .padStart(2, "0")}`;
-
-      if (timerDuration === 0) {
-        clearInterval(countdown);
-        alert("Interview time is up.");
-        window.location.href = "{% url 'thank_you' %}";
-      }
-
-      timerDuration--;
-    }, 1000);
-  }
-
-  window.onload = startTimer;
-</script>
-{% endblock %}
+{% extends "accounts/interviewee_base.html" %}
+{% block body_class %} candidate-active-interview{% endblock %}
+{% block title %}Question {{ question_number }} | Candidate Interview{% endblock %}
 
 {% block content %}
-<div class="mx-auto" style="max-width: 860px;">
-  <div class="card mt-2">
-    <div class="card-body p-4 p-md-5">
-      <span class="page-kicker"><i class="bi bi-hourglass-split"></i> Active Interview</span>
-      <h4 class="mb-3">Interview Question</h4>
+<div class="candidate-question-shell">
+  <section class="candidate-progress-card" aria-label="Interview progress">
+    <div class="candidate-progress-top"><span><i class="bi bi-list-check"></i> QUESTION {{ question_number }} OF {{ question_total }}</span><span><b id="answeredQuestionCount">{{ answered_count }}</b> answered</span></div>
+    <div class="candidate-timer-compact" id="timerCard"><i class="bi bi-hourglass-split"></i><span>Time left</span><strong id="timer" data-remaining="{{ remaining_seconds }}" aria-live="off">--:--</strong></div>
+    <div class="candidate-progress-track"><span style="width: {{ progress_percent }}%;"></span></div>
+  </section>
 
-      <div class="alert alert-warning text-center mb-4">
-        Time Remaining: <strong id="timer">--:--</strong>
+  <div class="candidate-question-layout">
+    <div class="candidate-question-main">
+      <div class="candidate-question-answer-split">
+        <article class="candidate-question-card">
+          <div class="candidate-question-card-head"><span class="candidate-question-tag"><i class="bi bi-patch-question-fill"></i> QUESTION {{ question_number|stringformat:"02d" }}</span><span class="candidate-question-subject">{{ candidate.subject }}</span></div>
+          <h1>{{ question.text }}</h1>
+        </article>
+
+        <section class="candidate-answer-panel" aria-label="Your answer">
+          <div class="candidate-answer-panel-heading"><div><span class="results-section-eyebrow">YOUR RESPONSE</span><h2>Your answer</h2></div><span class="candidate-answer-draft-label"><i class="bi bi-pencil"></i> Editable draft</span></div>
+          {% if error %}<div class="candidate-interview-error" role="alert"><i class="bi bi-exclamation-circle-fill"></i><span>{{ error }}</span></div>{% endif %}
+          <form method="post" id="answerForm" class="candidate-answer-form">
+            {% csrf_token %}
+            <label for="candidateAnswer">Write or edit your response</label>
+            <p class="candidate-edit-until-final">You can return to earlier questions and revise them before the final submission.</p>
+            <textarea id="candidateAnswer" name="response" rows="11" placeholder="Write your answer here. Include examples or details that support your response.">{{ draft_response }}</textarea>
+            <div class="candidate-answer-form-meta"><span id="answerSaveStatus" aria-live="polite"><i class="bi bi-cloud-check"></i> Changes save as a draft automatically.</span><span id="answerWordCount" aria-live="polite">0 words</span></div>
+            <div class="candidate-answer-form-footer">
+              <div class="candidate-navigation-actions">
+                {% if previous_question_id %}<button type="submit" name="action" value="back" formnovalidate class="candidate-back-button"><i class="bi bi-arrow-left"></i><span>Back</span></button>{% endif %}
+              </div>
+              {% if next_question_id %}
+              <button type="submit" name="action" value="next" class="candidate-next-button candidate-submit-answer"><span>Next question</span><i class="bi bi-arrow-right"></i></button>
+              {% else %}
+              <button type="submit" name="action" value="final" data-confirm="final" class="candidate-next-button candidate-submit-answer"><span>Final submission</span><i class="bi bi-send-check"></i></button>
+              <p class="candidate-final-submit-note"><i class="bi bi-lock-fill"></i> This submits all answers and locks the interview.</p>
+              {% endif %}
+            </div>
+          </form>
+        </section>
       </div>
 
-      <div class="question-text mb-4"><strong>Q:</strong> {{ question.text }}</div>
-
-      {% if already_submitted %}
-      <div class="alert alert-info">You have already submitted your response for this question.</div>
-
-      <div class="surface-card p-3 mt-3">
-        <h6 class="mb-2">Your Submitted Answer</h6>
-        <p class="mb-0">{{ submitted_text }}</p>
-      </div>
-
-      {% if next_question_id %}
-      <div class="text-end mt-4">
-        <a href="{% url 'interviewee_question_view' candidate_id next_question_id %}" class="btn btn-success px-4">
-          Next Question
-        </a>
-      </div>
-      {% else %}
-      <div class="text-center mt-4">
-        <a href="{% url 'thank_you' %}" class="btn btn-primary">Finish Interview</a>
-      </div>
-      {% endif %}
-
-      {% else %}
-      {% if error %}
-      <div class="alert alert-danger">{{ error }}</div>
-      {% endif %}
-      <form method="POST" id="answerForm">
-        {% csrf_token %}
-        <div class="mb-4">
-          <textarea
-            name="response"
-            class="form-control"
-            rows="6"
-            placeholder="Type your answer here..."
-            required
-          ></textarea>
-        </div>
-        <div class="text-end">
-          <button type="submit" class="btn btn-primary px-4">Submit Answer</button>
-        </div>
-      </form>
-      {% endif %}
     </div>
+
   </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (() => {
+    const timer = document.getElementById("timer");
+    const timerCard = document.getElementById("timerCard");
+    let secondsLeft = Number(timer.dataset.remaining || 0);
+    const renderTime = () => {
+      const minutes = Math.floor(secondsLeft / 60);
+      const seconds = secondsLeft % 60;
+      timer.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      timerCard.classList.toggle("is-low-time", secondsLeft <= 300);
+    };
+    const tick = () => {
+      renderTime();
+      if (secondsLeft <= 0) {
+        window.clearTimeout(saveTimer);
+        saveDraft().finally(() => window.location.reload());
+        return;
+      }
+      secondsLeft -= 1;
+      window.setTimeout(tick, 1000);
+    };
+
+    const form = document.getElementById("answerForm");
+    const textarea = document.getElementById("candidateAnswer");
+    const wordCount = document.getElementById("answerWordCount");
+    const saveStatus = document.getElementById("answerSaveStatus");
+    let saveTimer = null;
+    let savePromise = null;
+    let resumeSubmission = false;
+    let finalizing = false;
+
+    const setSaveStatus = (message, icon) => {
+      if (saveStatus) saveStatus.innerHTML = `<i class="bi ${icon}"></i> ${message}`;
+    };
+
+    const saveDraft = async () => {
+      if (savePromise) await savePromise.catch(() => {});
+      if (!form || !textarea) return;
+      const csrf = form.querySelector("[name='csrfmiddlewaretoken']").value;
+      const payload = new URLSearchParams({
+        csrfmiddlewaretoken: csrf,
+        response: textarea.value,
+        action: "autosave",
+      });
+      setSaveStatus("Saving draft…", "bi-cloud-arrow-up");
+      const request = fetch(window.location.href, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-CSRFToken": csrf, "X-Requested-With": "XMLHttpRequest" },
+        body: payload,
+      });
+      savePromise = request;
+      try {
+        const response = await request;
+        if (!response.ok) throw new Error("Draft save failed");
+        setSaveStatus("Draft saved", "bi-cloud-check");
+      } catch (error) {
+        setSaveStatus("Draft will save when you continue", "bi-cloud-exclamation");
+      } finally {
+        if (savePromise === request) savePromise = null;
+      }
+    };
+
+    if (textarea && wordCount) {
+      const updateWordCount = () => {
+        const words = textarea.value.trim().split(/\s+/).filter(Boolean).length;
+        wordCount.textContent = `${words} word${words === 1 ? "" : "s"}`;
+        const answeredCount = document.getElementById("answeredQuestionCount");
+        if (answeredCount) {
+          const countBeforeCurrent = Number(answeredCount.textContent) - (textarea.dataset.initiallyAnswered === "true" ? 1 : 0);
+          answeredCount.textContent = countBeforeCurrent + (textarea.value.trim() ? 1 : 0);
+        }
+      };
+      textarea.dataset.initiallyAnswered = textarea.value.trim() ? "true" : "false";
+      textarea.addEventListener("input", () => {
+        updateWordCount();
+        setSaveStatus("Unsaved changes", "bi-cloud-slash");
+        window.clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(saveDraft, 650);
+      });
+      textarea.addEventListener("blur", () => {
+        window.clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(saveDraft, 100);
+      });
+      updateWordCount();
+    }
+
+    if (form) {
+      form.addEventListener("submit", async (event) => {
+        const submitter = event.submitter;
+        if (resumeSubmission) {
+          resumeSubmission = false;
+          return;
+        }
+        if (finalizing) {
+          event.preventDefault();
+          return;
+        }
+        if (submitter?.value === "final") {
+          if (!window.confirm("Submit your entire interview? You will not be able to edit your answers afterward.")) {
+            event.preventDefault();
+            return;
+          }
+          finalizing = true;
+        }
+        window.clearTimeout(saveTimer);
+        if (submitter && ["back", "next", "final"].includes(submitter.value)) {
+          event.preventDefault();
+          await saveDraft();
+          resumeSubmission = true;
+          form.requestSubmit(submitter);
+        }
+      });
+    }
+    tick();
+  })();
+</script>
 {% endblock %}

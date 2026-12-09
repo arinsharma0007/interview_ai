@@ -1,34 +1,88 @@
 {% extends "accounts/base.html" %}
 {% block title %}Interview Result | {{ candidate.name }}{% endblock %}
 {% block content %}
-<div class="page-header">
-  <span class="page-kicker"><i class="bi bi-clipboard-data"></i> Evaluation</span>
-  <h2 class="page-title">Interview Result - {{ candidate.name }}</h2>
-  <p class="page-subtitle">Review AI feedback for each answer and submit the final decision.</p>
-</div>
+<div class="results-detail-topline"><a href="{% url 'result_list_view' %}" class="results-back-link"><i class="bi bi-arrow-left"></i> All results</a><span class="results-section-eyebrow">CANDIDATE REPORT</span></div>
 
-{% for item in evaluated_answers %}
-<div class="card mb-3">
-  <div class="card-body">
-    <p class="mb-2"><strong>Q:</strong> {{ item.question }}</p>
-    {% if item.answer %}
-    <p class="mb-2"><strong>A:</strong> {{ item.answer }}</p>
-    {% else %}
-    <p class="mb-2 text-muted"><strong>A:</strong> No answer submitted</p>
-    {% endif %}
-    <p class="mb-0"><strong>AI Feedback:</strong> <span class="{{ item.feedback_class }}">{{ item.ai_feedback }}</span></p>
+<section class="results-detail-hero">
+  <div class="results-detail-identity">
+    <span class="results-detail-avatar">{{ candidate.name|slice:":1"|upper }}</span>
+    <div><span class="results-section-eyebrow">{{ candidate.subject }}</span><h1>{{ candidate.name }}</h1><p>{{ candidate.interview_type }} interview · {{ candidate.registration_date|date:"M j, Y" }}</p></div>
   </div>
-</div>
-{% endfor %}
+  <div class="results-detail-verdict">
+    <span>FINAL DECISION</span>
+    {% if candidate.verdict == "pass" %}<strong class="verdict-pass-text"><i class="bi bi-check-circle-fill"></i> Passed</strong>
+    {% elif candidate.verdict == "fail" %}<strong class="verdict-fail-text"><i class="bi bi-x-circle-fill"></i> Did not pass</strong>
+    {% else %}<strong class="verdict-pending-text"><i class="bi bi-hourglass-split"></i> Awaiting decision</strong>{% endif %}
+  </div>
+</section>
 
-<form method="POST" class="surface-card p-4 mt-4" style="max-width: 560px;">
-  {% csrf_token %}
-  <label class="form-label fw-semibold">Final Verdict</label>
-  <select name="verdict" class="form-select mb-3" required>
-    <option value="">Select verdict</option>
-    <option value="pass">Pass</option>
-    <option value="fail">Fail</option>
-  </select>
-  <button type="submit" class="btn btn-success w-100">Submit Final Verdict</button>
-</form>
+<section class="candidate-insights-grid">
+  <article class="candidate-insight-card candidate-feedback-chart">
+    <div class="candidate-insight-heading"><div><span class="results-section-eyebrow">AI FEEDBACK</span><h3>Answer assessment mix</h3></div><i class="bi bi-stars"></i></div>
+    <div class="candidate-chart-body">
+      <div class="result-donut candidate-donut" role="img" aria-label="{{ strong_count }} strong, {{ acceptable_count }} acceptable, {{ weak_count }} weak, {{ unrated_count }} unscored answers"
+           style="--pass-stop: {{ strong_percent }}%; --acceptable-stop: {{ acceptable_end_percent }}%; --fail-stop: {{ weak_end_percent }}%;">
+        <div class="result-donut-center"><strong>{{ answered_count }}</strong><span>Answered</span></div>
+      </div>
+      <div class="result-legend candidate-feedback-legend">
+        <div><span class="legend-dot legend-pass"></span><span>Strong</span><strong>{{ strong_count }}</strong></div>
+        <div><span class="legend-dot legend-acceptable"></span><span>Acceptable</span><strong>{{ acceptable_count }}</strong></div>
+        <div><span class="legend-dot legend-fail"></span><span>Needs work</span><strong>{{ weak_count }}</strong></div>
+        {% if unrated_count %}<div><span class="legend-dot legend-unrated"></span><span>Unscored</span><strong>{{ unrated_count }}</strong></div>{% endif %}
+      </div>
+    </div>
+    <p class="candidate-chart-caption">Based on stored AI feedback for this candidate’s answers.</p>
+  </article>
+
+  <article class="candidate-insight-card candidate-completion-card">
+    <div class="candidate-insight-heading"><div><span class="results-section-eyebrow">INTERVIEW PROGRESS</span><h3>Answer coverage</h3></div><i class="bi bi-pie-chart"></i></div>
+    <div class="candidate-completion-center">
+      <div class="result-ring result-ring-xl result-ring-coverage" style="--ring-value: {{ completion_percent }}%;" role="img" aria-label="{{ completion_percent }} percent of assigned questions answered"><span>{{ completion_percent }}%</span></div>
+      <strong>{{ answered_count }} of {{ assigned_count }}</strong>
+      <span>assigned questions answered</span>
+    </div>
+  </article>
+
+  <article class="candidate-insight-card candidate-metric-card">
+    <div class="candidate-insight-heading"><div><span class="results-section-eyebrow">INTERVIEW SNAPSHOT</span><h3>At a glance</h3></div><i class="bi bi-clipboard2-data"></i></div>
+    <div class="candidate-mini-metrics">
+      <div><span class="candidate-mini-icon"><i class="bi bi-check2"></i></span><span><strong>{{ strong_count }}</strong><small>Strong answers</small></span></div>
+      <div><span class="candidate-mini-icon candidate-mini-icon-warn"><i class="bi bi-dash"></i></span><span><strong>{{ acceptable_count }}</strong><small>Acceptable answers</small></span></div>
+      <div><span class="candidate-mini-icon candidate-mini-icon-risk"><i class="bi bi-exclamation"></i></span><span><strong>{{ weak_count }}</strong><small>Answers needing review</small></span></div>
+      <div><span class="candidate-mini-icon candidate-mini-icon-neutral"><i class="bi bi-question-lg"></i></span><span><strong>{{ assigned_count }}</strong><small>Questions assigned</small></span></div>
+    </div>
+  </article>
+</section>
+
+<div class="results-detail-layout">
+  <section class="candidate-answer-section">
+    <div class="results-section-heading"><div><span class="results-section-eyebrow">QUESTION REVIEW</span><h3>Answers and AI feedback</h3></div><span class="results-total-pill">{{ answered_count }} / {{ assigned_count }} answered</span></div>
+    {% for item in evaluated_answers %}
+    <article class="candidate-answer-card">
+      <div class="candidate-answer-top"><span class="candidate-question-number">{{ forloop.counter|stringformat:"02d" }}</span><span class="candidate-answer-status {% if item.answer %}answer-status-submitted{% else %}answer-status-missing{% endif %}">{% if item.answer %}<i class="bi bi-check-circle-fill"></i> Answer submitted{% else %}<i class="bi bi-dash-circle-fill"></i> No answer{% endif %}</span></div>
+      <h4>{{ item.question }}</h4>
+      <div class="candidate-answer-content"><span>Candidate response</span>{% if item.answer %}<p>{{ item.answer }}</p>{% else %}<p class="candidate-answer-empty">No response was submitted for this question.</p>{% endif %}</div>
+      {% if item.answer %}<div class="candidate-feedback-box"><span class="candidate-feedback-label"><i class="bi bi-stars"></i> AI feedback</span><p class="{{ item.feedback_class }}">{{ item.ai_feedback }}</p></div>{% endif %}
+    </article>
+    {% empty %}<div class="empty-state">No questions have been assigned to this candidate.</div>{% endfor %}
+  </section>
+
+  <aside class="candidate-decision-card">
+    <span class="results-section-eyebrow">INTERVIEWER ACTION</span>
+    <h3>Record your decision</h3>
+    <p>Use the answer review and AI feedback as supporting information, then make the final hiring decision.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% if error %}<div class="auth-error" role="alert">{{ error }}</div>{% endif %}
+      <label for="candidateVerdict">Final verdict</label>
+      <select id="candidateVerdict" name="verdict" class="form-select" required>
+        <option value="" {% if not candidate.verdict %}selected{% endif %}>Choose a decision</option>
+        <option value="pass" {% if candidate.verdict == "pass" %}selected{% endif %}>Pass</option>
+        <option value="fail" {% if candidate.verdict == "fail" %}selected{% endif %}>Did not pass</option>
+      </select>
+      <button type="submit" class="auth-submit"><span>Save final decision</span><i class="bi bi-arrow-right"></i></button>
+    </form>
+    <div class="decision-note"><i class="bi bi-info-circle"></i><span>AI feedback is an aid for review. The final decision is yours.</span></div>
+  </aside>
+</div>
 {% endblock %}

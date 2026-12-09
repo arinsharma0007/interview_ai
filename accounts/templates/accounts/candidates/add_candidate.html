@@ -1,16 +1,19 @@
-{% extends "accounts/base.html" %}
-{% block title %}Add Candidate | Interview System{% endblock %}
-{% block content %}
-<div class="form-container mx-auto" style="max-width: 720px;">
-  <span class="page-kicker"><i class="bi bi-person-plus"></i> Candidate Setup</span>
+{% extends "accounts/base.html" %} {% block title %}Add Candidate | Interview
+System{% endblock %} {% block content %}
+<div class="form-container mx-auto" style="max-width: 720px; padding: 1.5rem">
+  <span class="page-kicker"
+    ><i class="bi bi-person-plus"></i> Candidate Setup</span
+  >
   <h2 class="mb-3">Add New Candidate</h2>
-  <p class="text-muted mb-4">Create a candidate profile and configure interview duration.</p>
+  <p class="text-muted mb-4">
+    Create a candidate profile and configure interview duration.
+  </p>
 
   {% if error %}
   <div class="alert alert-danger">{{ error }}</div>
   {% endif %}
 
-  <form method="POST" class="row g-3">
+  <form method="POST" enctype="multipart/form-data" class="row g-3">
     {% csrf_token %}
     <div class="col-md-6">
       <label class="form-label">Name</label>
@@ -29,10 +32,24 @@
     </div>
     <div class="col-md-6">
       <label class="form-label">Duration (minutes)</label>
-      <input type="number" name="duration_minutes" class="form-control" min="1" required />
+      <input
+        type="number"
+        name="duration_minutes"
+        class="form-control"
+        min="1"
+        required
+      />
     </div>
-    <div class="col-12 d-flex justify-content-end gap-2 mt-2">
-      <a href="{% url 'candidate_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    <div class="col-12">
+      <label for="resume" class="form-label">Resume (PDF or DOCX, up to 5 MB)</label>
+      <input type="file" name="resume" id="resume" class="form-control" accept=".pdf,.docx" />
+    </div>
+    <div class="col-12 d-flex justify-content-end gap-2 mt-1.5rem">
+      <a
+        href="{% url 'candidate_list' %}"
+        class="btn btn-outline-secondary mr-1rem"
+        >Cancel</a
+      >
       <button type="submit" class="btn btn-primary">Add Candidate</button>
     </div>
   </form>

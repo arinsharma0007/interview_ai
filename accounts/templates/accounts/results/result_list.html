@@ -1,25 +1,102 @@
 {% extends "accounts/base.html" %}
-{% block title %}Candidate Results | Interview System{% endblock %}
+{% block title %}Candidate Results | Interview AI{% endblock %}
 {% block content %}
 <div class="page-header">
-  <span class="page-kicker"><i class="bi bi-bar-chart"></i> Results</span>
-  <h2 class="page-title">Candidate Results</h2>
-  <p class="page-subtitle">Open each candidate report and submit a final verdict.</p>
+  <span class="page-kicker"><i class="bi bi-activity"></i> Interview analytics</span>
+  <h2 class="page-title">Candidate results</h2>
+  <p class="page-subtitle">A clear view of interview decisions, answer coverage, and each candidate’s report.</p>
 </div>
 
-<div class="surface-card p-3 p-md-4">
-  <div class="list-group list-group-flush">
-    {% for candidate in candidates %}
-    <div class="list-group-item d-flex justify-content-between align-items-center">
-      <div>
-        <strong>{{ candidate.name }}</strong>
-        <span class="text-muted"> - {{ candidate.subject }}</span>
-      </div>
-      <a href="{% url 'result_detail_view' candidate.candidate_id %}" class="btn btn-outline-primary btn-sm">View Result</a>
+<section class="results-overview surface-card" aria-labelledby="resultsOverviewTitle">
+  <div class="results-overview-head">
+    <div>
+      <span class="results-section-eyebrow">YOUR PIPELINE</span>
+      <h3 id="resultsOverviewTitle">Outcome overview</h3>
+      <p>Verdicts across all candidates currently in the workspace.</p>
     </div>
-    {% empty %}
-    <div class="empty-state">No candidates found.</div>
-    {% endfor %}
+    <div class="results-date-pill"><i class="bi bi-calendar3"></i> Updated {% now "M j, Y" %}</div>
   </div>
-</div>
+
+  <div class="results-overview-grid">
+    <div class="results-distribution">
+      <div class="result-donut result-donut-large{% if not total_candidates %} result-donut-empty{% endif %}" role="img" aria-label="{{ passed_count }} passed, {{ failed_count }} did not pass, {{ pending_count }} awaiting a decision"
+           style="--pass-stop: {{ pass_percent }}%; --fail-stop: {{ fail_end_percent }}%;">
+        <div class="result-donut-center"><strong>{{ total_candidates }}</strong><span>Candidates</span></div>
+      </div>
+      <div class="result-legend">
+        <div><span class="legend-dot legend-pass"></span><span>Passed</span><strong>{{ passed_count }}</strong></div>
+        <div><span class="legend-dot legend-fail"></span><span>Did not pass</span><strong>{{ failed_count }}</strong></div>
+        <div><span class="legend-dot legend-pending"></span><span>Awaiting decision</span><strong>{{ pending_count }}</strong></div>
+      </div>
+    </div>
+
+    <div class="results-metric-rings">
+      <article class="result-ring-card">
+        <div class="result-ring result-ring-pass" style="--ring-value: {{ pass_rate }}%;" role="img" aria-label="{{ pass_rate }} percent pass rate among decided candidates">
+          <span>{{ pass_rate }}%</span>
+        </div>
+        <div><strong>Pass rate</strong><span>{{ passed_count }} of {{ decision_count }} decided</span></div>
+      </article>
+      <article class="result-ring-card">
+        <div class="result-ring result-ring-fail" style="--ring-value: {{ failed_percent }}%;" role="img" aria-label="{{ failed_percent }} percent did not pass">
+          <span>{{ failed_count }}</span>
+        </div>
+        <div><strong>Did not pass</strong><span>{{ failed_count }} of {{ decision_count }} decided</span></div>
+      </article>
+      <article class="result-ring-card">
+        <div class="result-ring result-ring-pending" style="--ring-value: {{ pending_percent }}%;" role="img" aria-label="{{ pending_percent }} percent awaiting a decision">
+          <span>{{ pending_count }}</span>
+        </div>
+        <div><strong>Awaiting decision</strong><span>{{ pending_count }} candidate{{ pending_count|pluralize }}</span></div>
+      </article>
+      <article class="result-ring-card result-ring-coverage-card">
+        <div class="result-ring result-ring-coverage" style="--ring-value: {{ answer_completion }}%;" role="img" aria-label="{{ answer_completion }} percent of assigned questions answered">
+          <span>{{ answer_completion }}%</span>
+        </div>
+        <div><strong>Answer coverage</strong><span>Across assigned questions</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="results-candidate-section">
+  <div class="results-section-heading">
+    <div><span class="results-section-eyebrow">CANDIDATE REPORTS</span><h3>Interview outcomes</h3></div>
+    <span class="results-total-pill">{{ total_candidates }} total</span>
+  </div>
+
+  <div class="surface-card results-table-card">
+    <div class="table-responsive">
+      <table class="table results-table align-middle mb-0">
+        <thead><tr><th>Candidate</th><th>Answer coverage</th><th>Final verdict</th><th class="text-end">Report</th></tr></thead>
+        <tbody>
+    {% for candidate in candidates %}
+        <tr>
+          <td>
+            <div class="results-candidate-cell">
+              <span class="results-candidate-avatar">{{ candidate.name|slice:":1"|upper }}</span>
+              <span><strong>{{ candidate.name }}</strong><small>{{ candidate.subject }} · {{ candidate.registration_date|date:"M j, Y" }}</small></span>
+            </div>
+          </td>
+          <td>
+            <div class="candidate-coverage-cell">
+              <div class="result-ring result-ring-mini result-ring-coverage" style="--ring-value: {{ candidate.completion_percent }}%;" role="img" aria-label="{{ candidate.completion_percent }} percent answer coverage"><span>{{ candidate.completion_percent }}%</span></div>
+              <span><strong>{{ candidate.answered_question_count }} / {{ candidate.assigned_question_count }}</strong><small>questions answered</small></span>
+            </div>
+          </td>
+          <td>
+            {% if candidate.verdict == "pass" %}<span class="verdict-pill verdict-pass"><i class="bi bi-check-circle-fill"></i> Passed</span>
+            {% elif candidate.verdict == "fail" %}<span class="verdict-pill verdict-fail"><i class="bi bi-x-circle-fill"></i> Did not pass</span>
+            {% else %}<span class="verdict-pill verdict-pending"><i class="bi bi-hourglass-split"></i> Awaiting decision</span>{% endif %}
+          </td>
+          <td class="text-end"><a href="{% url 'result_detail_view' candidate.candidate_id %}" class="results-view-link">Review report <i class="bi bi-arrow-up-right"></i></a></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="4"><div class="results-empty"><span class="results-empty-icon"><i class="bi bi-bar-chart-line"></i></span><strong>No candidate results yet</strong><p>Add a candidate, assign questions, and share an interview link to see results here.</p><a href="{% url 'candidate_create' %}" class="btn btn-primary btn-sm">Add candidate</a></div></td></tr>
+    {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
 {% endblock %}

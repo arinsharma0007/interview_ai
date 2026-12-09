@@ -1,16 +1,61 @@
-{% extends "accounts/base.html" %}
-{% block title %}Question Form | Interview System{% endblock %}
-{% block content %}
-<div class="qform-wrapper mx-auto">
-  <span class="page-kicker"><i class="bi bi-pencil-square"></i> Question Form</span>
-  <h2>{{ title }}</h2>
-  <form method="POST">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <div class="qform-buttons">
-      <a href="{% url 'question_list' %}" class="btn btn-outline-secondary">Back</a>
-      <button type="submit" class="btn btn-primary">Save</button>
-    </div>
-  </form>
+{% extends "accounts/base.html" %} {% block title %}Question Form | Interview
+System{% endblock %} {% block content %}
+<div class="form-container mx-auto mt-5">
+  <div class="card p-4 shadow-lg">
+    <span class="page-kicker"
+      ><i class="bi bi-pencil-square"></i> Question Form</span
+    >
+    <h2>{{ title }}</h2>
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-layout">
+        <div class="question-column">
+          <label class="wrapper" for="{{ form.text.id_for_label }}">
+            Enter Question
+          </label>
+          {{ form.text }}
+        </div>
+
+        <div class="other-columns">
+          <div class="field">
+            <label class="wrapper" for="{{ form.subject.id_for_label }}">
+              Subject
+            </label>
+            {{ form.subject }}
+          </div>
+
+          {% if form.source_type %}
+          <div class="field">
+            <label class="wrapper" for="{{ form.source_type.id_for_label }}">
+              Source Type
+            </label>
+            {{ form.source_type }}
+          </div>
+          {% endif %}
+
+          <div class="field">
+            <label class="wrapper" for="{{ form.selected.id_for_label }}">
+              Selected
+            </label>
+            <div class="checkbox-group">
+              <label
+                class="checkbox-option"
+                for="{{ form.selected.id_for_label }}"
+              >
+                {{ form.selected }}
+                <span>Mark this question as selected</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="qform-buttons">
+        <a href="{% url 'question_list' %}" class="btn btn-outline-secondary"
+          >Back</a
+        >
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
 </div>
 {% endblock %}

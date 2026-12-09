@@ -1,33 +1,128 @@
 {% extends "accounts/base.html" %}
-{% block title %}Assign Questions | Interview System{% endblock %}
+{% block title %}Build Interview | {{ candidate.name }}{% endblock %}
 {% block content %}
-<div class="assign-questions-container surface-card p-4 p-md-5 mx-auto" style="max-width: 860px;">
-  <span class="page-kicker"><i class="bi bi-clipboard2-check"></i> Candidate Assignment</span>
-  <h3 class="assign-questions-title">Assign Questions to {{ candidate.name }}</h3>
-  <p class="text-muted mb-4">Select one or more questions to include in this candidate interview.</p>
+<div class="assignment-step-topline"><a href="{% url 'select_candidate_for_assignment' %}" class="results-back-link"><i class="bi bi-arrow-left"></i> Change candidate</a><span class="assignment-step-label">INTERVIEW SETUP <b>02</b> / 02</span></div>
 
-  <form method="POST">
-    {% csrf_token %}
-    <div class="mb-4">
-      {% for question in questions %}
-      <div class="form-check">
-        <input
-          class="form-check-input"
-          type="checkbox"
-          name="questions"
-          value="{{ question.id }}"
-          {% if question in candidate.assigned_questions.all %}checked{% endif %}
-        />
-        <label class="form-check-label">{{ question.text }}</label>
+<section class="assignment-builder-hero">
+  <div class="assignment-builder-identity"><span class="assignment-candidate-avatar assignment-candidate-avatar-large">{{ candidate.name|slice:":1"|upper }}</span><div><span class="assignment-builder-kicker"><i class="bi bi-person-check-fill"></i> PREPARING INTERVIEW FOR</span><h1>{{ candidate.name }}</h1><p><span><i class="bi bi-bookmark"></i> {{ candidate.subject }}</span><span><i class="bi bi-clock"></i> {{ candidate.duration_minutes }} minutes</span></p></div></div>
+  <div class="assignment-builder-progress"><span class="assignment-progress-done"><i class="bi bi-check2"></i></span><span class="assignment-progress-line"></span><span class="assignment-progress-current">02</span><div><strong>Candidate selected</strong><small>Choose interview questions</small></div></div>
+</section>
+
+<div class="assignment-builder-heading"><div><span class="results-section-eyebrow">QUESTION SET</span><h2>Choose the questions</h2><p>We found questions related to <strong>{{ candidate.subject }}</strong>. You can also include any questions already assigned to this candidate.</p></div><span class="assignment-available-count"><i class="bi bi-collection"></i> {{ questions|length }} available</span></div>
+
+{% if error %}<div class="auth-error assignment-error" role="alert"><i class="bi bi-exclamation-circle-fill"></i><div>{{ error }}</div></div>{% endif %}
+
+<form method="post" id="assignmentForm" class="assignment-builder-layout">
+  {% csrf_token %}
+  <section class="assignment-question-library">
+    <div class="assignment-library-toolbar">
+      <label class="assignment-question-search" for="assignmentSearch"><i class="bi bi-search"></i><input id="assignmentSearch" type="search" placeholder="Search questions" autocomplete="off" /></label>
+      <div class="assignment-filter-chips" role="group" aria-label="Filter questions by source">
+        <button type="button" class="assignment-filter-chip active" data-filter="all">All <span>{{ questions|length }}</span></button>
+        <button type="button" class="assignment-filter-chip" data-filter="recommended">Selected in bank</button>
+        <button type="button" class="assignment-filter-chip" data-filter="AI">AI</button>
+        <button type="button" class="assignment-filter-chip" data-filter="Manual">Manual</button>
       </div>
+    </div>
+
+    <div class="assignment-question-list" id="assignmentQuestionList">
+      {% for question in questions %}
+      <article class="assignment-question-card{% if question.pk in assigned_ids %} checked{% endif %}" data-question-card data-source="{{ question.source_type }}" data-recommended="{{ question.selected|yesno:'true,false' }}">
+        <label class="assignment-question-choice">
+          <input type="checkbox" name="questions" value="{{ question.pk }}" data-question-checkbox {% if question.pk in assigned_ids %}checked{% endif %} />
+          <span class="assignment-checkbox-visual"><i class="bi bi-check-lg"></i></span>
+          <span class="assignment-question-copy">
+            <span class="assignment-question-meta"><span class="assignment-subject-chip">{{ question.subject }}</span><span class="assignment-source-chip {% if question.source_type == 'AI' %}assignment-source-ai{% else %}assignment-source-manual{% endif %}">{% if question.source_type == 'AI' %}<i class="bi bi-stars"></i>{% else %}<i class="bi bi-pencil-square"></i>{% endif %} {{ question.source_type }}</span>{% if question.selected %}<span class="assignment-recommended-chip"><i class="bi bi-bookmark-star-fill"></i> Selected in bank</span>{% endif %}</span>
+            <span class="assignment-question-text">{{ question.text }}</span>
+          </span>
+        </label>
+      </article>
       {% empty %}
-      <div class="empty-state">No questions available for assignment.</div>
+      <div class="assignment-empty assignment-empty-questions"><span><i class="bi bi-patch-question"></i></span><strong>No matching questions yet</strong><p>There are no questions for {{ candidate.subject }}. Add questions to this subject or generate a tailored set with AI.</p><div><a href="{% url 'question_create' %}" class="btn btn-outline-primary btn-sm">Add a question</a><a href="{% url 'ai_prompt' %}" class="btn btn-primary btn-sm"><i class="bi bi-stars"></i> Generate with AI</a></div></div>
       {% endfor %}
+      <div class="assignment-no-match" id="assignmentNoMatch" hidden>No questions match your search or filter.</div>
     </div>
-    <div class="d-flex flex-wrap justify-content-end gap-2">
-      <a href="{% url 'select_candidate_for_assignment' %}" class="btn btn-outline-secondary">Back</a>
-      <button type="submit" class="btn btn-primary">Assign Selected</button>
-    </div>
-  </form>
-</div>
+  </section>
+
+  <aside class="assignment-selection-panel">
+    <div class="assignment-selection-panel-head"><span class="assignment-selection-icon"><i class="bi bi-clipboard2-check-fill"></i></span><span class="assignment-selected-count"><strong id="selectedQuestionCount">0</strong><small>selected</small></span></div>
+    <span class="results-section-eyebrow">INTERVIEW PREVIEW</span>
+    <h3>Your question set</h3>
+    <p class="assignment-preview-for">For <strong>{{ candidate.name }}</strong></p>
+    <div class="assignment-preview-summary"><span><i class="bi bi-bookmark"></i>{{ candidate.subject }}</span><span><i class="bi bi-clock"></i>{{ candidate.duration_minutes }} min total</span></div>
+    <div class="assignment-preview-divider"></div>
+    <div class="assignment-preview-list-wrap"><span class="assignment-preview-label">QUESTIONS IN THIS INTERVIEW</span><ol id="selectedQuestionPreview" class="assignment-selected-preview"><li class="assignment-preview-empty">Select questions to build your interview.</li></ol></div>
+    <button type="button" id="clearQuestionSelection" class="assignment-clear-selection">Clear selection</button>
+    <div class="assignment-selection-footer"><span><i class="bi bi-info-circle"></i> Questions run in the order shown in the bank.</span><button type="submit" class="assignment-save-button" {% if not questions %}disabled{% endif %}><span>Save &amp; create link</span><i class="bi bi-arrow-right"></i></button></div>
+  </aside>
+</form>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+  (() => {
+    const cards = [...document.querySelectorAll("[data-question-card]")];
+    const chips = [...document.querySelectorAll("[data-filter]")];
+    const search = document.getElementById("assignmentSearch");
+    const preview = document.getElementById("selectedQuestionPreview");
+    const count = document.getElementById("selectedQuestionCount");
+    const noMatch = document.getElementById("assignmentNoMatch");
+    let currentFilter = "all";
+
+    const refreshPreview = () => {
+      const checked = cards.filter((card) => card.querySelector("[data-question-checkbox]").checked);
+      count.textContent = checked.length;
+      preview.replaceChildren();
+      if (!checked.length) {
+        const empty = document.createElement("li");
+        empty.className = "assignment-preview-empty";
+        empty.textContent = "Select questions to build your interview.";
+        preview.append(empty);
+        return;
+      }
+      checked.forEach((card) => {
+        const item = document.createElement("li");
+        item.textContent = card.querySelector(".assignment-question-text").textContent.trim();
+        preview.append(item);
+      });
+    };
+
+    const filterCards = () => {
+      const term = search.value.trim().toLocaleLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const matchesText = card.textContent.toLocaleLowerCase().includes(term);
+        const matchesFilter = currentFilter === "all"
+          || (currentFilter === "recommended" && card.dataset.recommended === "true")
+          || card.dataset.source === currentFilter;
+        const show = matchesText && matchesFilter;
+        card.hidden = !show;
+        if (show) visible++;
+      });
+      noMatch.hidden = visible > 0 || cards.length === 0;
+    };
+
+    cards.forEach((card) => {
+      const checkbox = card.querySelector("[data-question-checkbox]");
+      checkbox.addEventListener("change", () => {
+        card.classList.toggle("checked", checkbox.checked);
+        refreshPreview();
+      });
+    });
+    chips.forEach((chip) => chip.addEventListener("click", () => {
+      currentFilter = chip.dataset.filter;
+      chips.forEach((item) => item.classList.toggle("active", item === chip));
+      filterCards();
+    }));
+    search.addEventListener("input", filterCards);
+    document.getElementById("clearQuestionSelection").addEventListener("click", () => {
+      cards.forEach((card) => {
+        const checkbox = card.querySelector("[data-question-checkbox]");
+        checkbox.checked = false;
+        card.classList.remove("checked");
+      });
+      refreshPreview();
+    });
+    refreshPreview();
+  })();
+</script>
 {% endblock %}

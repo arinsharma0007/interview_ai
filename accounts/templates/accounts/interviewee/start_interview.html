@@ -1,14 +1,42 @@
-{% extends "accounts/base.html" %} {% load static %} {% block content %}
-<div class="interview-start-container">
-  <h2>Welcome, {{ candidate.name }}!</h2>
-  <p>
-    You are about to begin your interview. You will have
-    {{candidate.duration_minutes }} minutes.
-  </p>
+{% extends "accounts/interviewee_base.html" %}
+{% block title %}Welcome | Candidate Interview{% endblock %}
+{% block content %}
+<div class="candidate-interview-shell">
+  <div class="candidate-interview-topbar">
+    <span class="candidate-private-label"><i class="bi bi-shield-lock-fill"></i> Private interview</span>
+  </div>
 
-  <form method="POST">
-    {% csrf_token %}
-    <button type="submit">Start Interview</button>
-  </form>
+  <section class="candidate-welcome-card">
+    <div class="candidate-welcome-main">
+      <span class="candidate-welcome-eyebrow"><i class="bi bi-stars"></i> YOU’RE INVITED TO INTERVIEW</span>
+      <h1>Welcome, {{ candidate.name }}.</h1>
+      <p class="candidate-welcome-lead">Take a moment to get comfortable. You’ll answer a short set of questions prepared for your {{ candidate.subject }} interview.</p>
+
+      {% if error %}<div class="candidate-interview-error" role="alert"><i class="bi bi-exclamation-circle-fill"></i><span>{{ error }}</span></div>{% endif %}
+
+      <div class="candidate-interview-facts">
+        <div class="candidate-interview-fact"><span class="candidate-fact-icon fact-blue"><i class="bi bi-clock-history"></i></span><span><strong>{{ candidate.duration_minutes }} minutes</strong><small>Total time available</small></span></div>
+        <div class="candidate-interview-fact"><span class="candidate-fact-icon fact-purple"><i class="bi bi-patch-question-fill"></i></span><span><strong>{{ question_count }} question{{ question_count|pluralize }}</strong><small>Prepared for {{ candidate.subject }}</small></span></div>
+      </div>
+
+      <form method="post" class="candidate-start-form">
+        {% csrf_token %}
+        {% if question_count %}<button type="submit" class="candidate-start-button"><span>Begin interview</span><i class="bi bi-arrow-right"></i></button>{% endif %}
+        <p><i class="bi bi-info-circle"></i> Your timer starts when you begin.</p>
+      </form>
+    </div>
+
+    <aside class="candidate-ready-panel">
+      <div class="candidate-ready-illustration" aria-hidden="true"><div class="ready-orbit ready-orbit-one"></div><div class="ready-orbit ready-orbit-two"></div><div class="ready-clipboard"><i class="bi bi-clipboard2-check-fill"></i><span><i class="bi bi-check2"></i></span></div><span class="ready-spark ready-spark-one"><i class="bi bi-stars"></i></span><span class="ready-spark ready-spark-two"><i class="bi bi-lightning-charge-fill"></i></span></div>
+      <span class="candidate-ready-label">BEFORE YOU BEGIN</span>
+      <ul class="candidate-ready-list">
+        <li><span><i class="bi bi-check2"></i></span><div><strong>One question at a time</strong><small>Read each prompt carefully before answering.</small></div></li>
+        <li><span><i class="bi bi-check2"></i></span><div><strong>Keep an eye on your time</strong><small>Your remaining time stays visible as you go.</small></div></li>
+        <li><span><i class="bi bi-check2"></i></span><div><strong>Review before submitting</strong><small>Submitted answers can’t be changed.</small></div></li>
+      </ul>
+      <div class="candidate-ready-footer"><i class="bi bi-lock-fill"></i> Your answers are shared only with the interviewer.</div>
+    </aside>
+  </section>
+  <footer class="candidate-interview-footer">Need help? Contact the person who sent you this interview link.</footer>
 </div>
 {% endblock %}

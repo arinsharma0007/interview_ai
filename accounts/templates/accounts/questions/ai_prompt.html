@@ -4,7 +4,7 @@
 <div class="prompt-card mx-auto p-4" style="max-width: 760px; margin-top: 0;">
   <span class="page-kicker"><i class="bi bi-cpu"></i> AI Generator</span>
   <h3 class="mb-3">Generate Interview Questions</h3>
-  <p class="text-muted">Describe the role context and topic, then generate tailored questions instantly.</p>
+  <p class="text-muted">Generate five questions for your question bank or tailor them to a candidate’s resume.</p>
 
   {% if error %}
   <div class="alert alert-danger" role="alert">{{ error }}</div>
@@ -12,6 +12,18 @@
 
   <form action="{% url 'generate_ai_questions' %}" method="POST" class="row g-3 mt-1">
     {% csrf_token %}
+    <div class="col-12">
+      <label for="candidate_id" class="form-label">Tailor to candidate resume (optional)</label>
+      <select name="candidate_id" id="candidate_id" class="form-select">
+        <option value="">Generate for the question bank</option>
+        {% for candidate in candidates %}
+        <option value="{{ candidate.pk }}" {% if request.POST.candidate_id == candidate.pk|stringformat:"s" %}selected{% endif %}>
+          {{ candidate.name }} — {{ candidate.subject }}
+        </option>
+        {% endfor %}
+      </select>
+      <div class="form-text">When you choose a candidate, their resume text is sent to Gemini to create tailored questions, which are assigned to them automatically.</div>
+    </div>
     <div class="col-12">
       <label for="prompt" class="form-label">Prompt</label>
       <textarea
@@ -31,9 +43,9 @@
         id="subject"
         class="form-control"
         placeholder="Example: Python Backend"
-        required
         value="{{ request.POST.subject }}"
       />
+      <div class="form-text">Required when generating for the question bank; a candidate’s subject is used when a resume is selected.</div>
     </div>
     <div class="col-12 d-flex justify-content-end">
       <button class="btn btn-primary">Generate Questions</button>

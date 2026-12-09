@@ -1,44 +1,137 @@
 {% extends "accounts/base.html" %}
-{% block title %}Questions | Interview System{% endblock %}
+{% block title %}Question Bank | Interview AI{% endblock %}
 {% block content %}
-<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+<div class="page-header question-bank-header">
   <div>
-    <span class="page-kicker"><i class="bi bi-patch-question"></i> Question Bank</span>
-    <h2 class="page-title">All Questions</h2>
-    <p class="page-subtitle mb-0">Manage selected questions and keep your interview sets relevant.</p>
+    <span class="page-kicker"><i class="bi bi-card-checklist"></i> Question library</span>
+    <h2 class="page-title">Question bank</h2>
+    <p class="page-subtitle">Build thoughtful interview sets from your curated and AI-generated questions.</p>
   </div>
-  <a href="{% url 'question_create' %}" class="btn btn-success">Add New Question</a>
+  <div class="question-bank-header-actions">
+    <a href="{% url 'ai_prompt' %}" class="btn btn-outline-primary"><i class="bi bi-stars"></i> Generate with AI</a>
+    <a href="{% url 'question_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add question</a>
+  </div>
 </div>
 
-{% if questions %}
-  {% for question in questions %}
-  <article class="question-item d-flex justify-content-between align-items-start gap-3">
-    <div>
-      <div class="question-title">{{ question.subject }}</div>
-      <div class="question-text">{{ question.text }}</div>
-      <div class="mt-2 d-flex flex-wrap gap-2">
-        <span class="soft-badge {% if question.source_type == 'AI' %}ai{% else %}manual{% endif %}">
-          {{ question.source_type }}
-        </span>
-        {% if question.selected %}
-        <span class="soft-badge selected">Selected</span>
-        {% else %}
-        <span class="soft-badge not-selected">Not Selected</span>
-        {% endif %}
+<section class="question-bank-hero">
+  <div class="question-bank-hero-copy">
+    <span class="question-bank-hero-kicker"><i class="bi bi-lightbulb-fill"></i> YOUR INTERVIEW TOOLKIT</span>
+    <h3>The right question<br /><span>makes a better interview.</span></h3>
+    <p>Organize prompts by subject, keep your strongest questions selected, and build focused candidate interview sets.</p>
+    <a href="{% url 'select_candidate_for_assignment' %}" class="question-bank-hero-link">Assign a question set <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="question-bank-hero-art" aria-hidden="true">
+    <div class="question-hero-orbit orbit-one"></div><div class="question-hero-orbit orbit-two"></div>
+    <div class="question-hero-card"><i class="bi bi-patch-question-fill"></i><span>Interview<br />ready</span><b><i class="bi bi-check2"></i></b></div>
+    <span class="question-hero-spark spark-one"><i class="bi bi-stars"></i></span><span class="question-hero-spark spark-two"><i class="bi bi-chat-left-text-fill"></i></span>
+  </div>
+</section>
+
+<section class="question-bank-stats" aria-label="Question bank summary">
+  <article class="question-stat-card"><span class="question-stat-icon stat-icon-blue"><i class="bi bi-collection-fill"></i></span><div><span>Total questions</span><strong>{{ total_count }}</strong></div><small>In your library</small></article>
+  <article class="question-stat-card"><span class="question-stat-icon stat-icon-green"><i class="bi bi-check2-circle"></i></span><div><span>Selected</span><strong>{{ selected_count }}</strong></div><small>Ready to assign</small></article>
+  <article class="question-stat-card"><span class="question-stat-icon stat-icon-purple"><i class="bi bi-stars"></i></span><div><span>AI generated</span><strong>{{ ai_count }}</strong></div><small>Created with AI</small></article>
+  <article class="question-stat-card"><span class="question-stat-icon stat-icon-orange"><i class="bi bi-bookmark-star"></i></span><div><span>Subjects</span><strong>{{ subject_count }}</strong></div><small>Topics covered</small></article>
+</section>
+
+<section class="question-library-section">
+  <div class="question-library-heading">
+    <div><span class="results-section-eyebrow">LIBRARY</span><h3>Browse questions</h3></div>
+    <span class="results-total-pill">{{ questions|length }} shown</span>
+  </div>
+
+  <form method="get" class="question-filter-bar">
+    <label class="question-search-box" for="questionSearch"><i class="bi bi-search"></i><input id="questionSearch" type="search" name="q" value="{{ search_query }}" placeholder="Search questions or subjects" /></label>
+    <label class="question-filter-select"><span>Subject</span><select name="subject"><option value="">All subjects</option>{% for subject in subjects %}<option value="{{ subject }}" {% if subject_filter == subject %}selected{% endif %}>{{ subject }}</option>{% endfor %}</select></label>
+    <label class="question-filter-select"><span>Source</span><select name="source"><option value="">All sources</option><option value="AI" {% if source_filter == "AI" %}selected{% endif %}>AI generated</option><option value="Manual" {% if source_filter == "Manual" %}selected{% endif %}>Manual</option></select></label>
+    <label class="question-filter-select"><span>Status</span><select name="selection"><option value="">All questions</option><option value="selected" {% if selection_filter == "selected" %}selected{% endif %}>Selected</option><option value="available" {% if selection_filter == "available" %}selected{% endif %}>Not selected</option></select></label>
+    <button type="submit" class="question-filter-submit"><i class="bi bi-funnel"></i><span>Filter</span></button>
+    {% if search_query or subject_filter or source_filter or selection_filter %}<a href="{% url 'question_list' %}" class="question-filter-clear">Clear</a>{% endif %}
+  </form>
+
+  <div class="question-library-grid">
+    {% for question in questions %}
+    <article class="question-library-card" data-question-id="{{ question.pk }}">
+      <div class="question-library-card-top">
+        <span class="question-subject-label"><i class="bi bi-bookmark-fill"></i>{{ question.subject }}</span>
+        <span class="question-source-badge {% if question.source_type == 'AI' %}source-ai{% else %}source-manual{% endif %}">{% if question.source_type == 'AI' %}<i class="bi bi-stars"></i>{% else %}<i class="bi bi-pencil-square"></i>{% endif %}{{ question.source_type }}</span>
       </div>
-    </div>
-    <div class="d-flex flex-column gap-2">
-      {% if question.selected %}
-      <a href="{% url 'toggle_selected' question.pk %}" class="btn btn-outline-secondary btn-sm action-btn">Unselect</a>
-      {% else %}
-      <a href="{% url 'toggle_selected' question.pk %}" class="btn btn-outline-primary btn-sm action-btn">Select</a>
-      {% endif %}
-      <a href="{% url 'question_edit' question.pk %}" class="btn btn-warning btn-sm action-btn">Edit</a>
-      <a href="{% url 'question_delete' question.pk %}" class="btn btn-danger btn-sm action-btn">Delete</a>
-    </div>
-  </article>
-  {% endfor %}
-{% else %}
-  <div class="empty-state">No questions available.</div>
-{% endif %}
+      <p class="question-library-text">{{ question.text }}</p>
+      <div class="question-library-card-meta">
+        <span class="question-selection-badge status-badge {% if question.selected %}is-selected selected{% else %}is-available not-selected{% endif %}"><i class="bi {% if question.selected %}bi-check-circle-fill{% else %}bi-circle{% endif %}"></i>{% if question.selected %}Selected for interviews{% else %}Available to select{% endif %}</span>
+        <span class="question-assigned-count"><i class="bi bi-people"></i> {{ question.assigned_candidate_count }} assigned</span>
+      </div>
+      <div class="question-library-card-footer">
+        <small>Added {{ question.created_at|date:"M j, Y" }}</small>
+        <div class="question-card-actions">
+          <button type="button" class="question-icon-action toggle-selected-btn {% if question.selected %}is-active{% endif %}" data-url="{% url 'toggle_selected' question.pk %}" aria-label="{% if question.selected %}Unselect question{% else %}Select question{% endif %}" title="{% if question.selected %}Unselect{% else %}Select{% endif %}"><i class="bi {% if question.selected %}bi-check2-square{% else %}bi-plus-square{% endif %}"></i></button>
+          <a href="{% url 'question_edit' question.pk %}" class="question-icon-action" aria-label="Edit question" title="Edit"><i class="bi bi-pencil-square"></i></a>
+          <form method="post" action="{% url 'question_delete' question.pk %}" onsubmit="return confirm('Delete this question from the bank?');">{% csrf_token %}<button type="submit" class="question-icon-action action-delete" aria-label="Delete question" title="Delete"><i class="bi bi-trash3"></i></button></form>
+        </div>
+      </div>
+    </article>
+    {% empty %}
+    <div class="question-library-empty"><span><i class="bi bi-search"></i></span><strong>{% if total_count %}No questions match these filters{% else %}Your question bank is empty{% endif %}</strong><p>{% if total_count %}Try a different search or clear the filters to see more questions.{% else %}Add a manual question or generate a tailored set with AI to get started.{% endif %}</p>{% if total_count %}<a href="{% url 'question_list' %}" class="btn btn-outline-primary btn-sm">Clear filters</a>{% else %}<a href="{% url 'question_create' %}" class="btn btn-primary btn-sm">Add your first question</a>{% endif %}</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    function getCookie(name) {
+      const cookieValue = document.cookie
+        .split("; ")
+        .find((row) => row.startsWith(name + "="))
+        ?.split("=")[1];
+      return cookieValue ? decodeURIComponent(cookieValue) : "";
+    }
+
+    const csrfToken = getCookie("csrftoken");
+
+    document
+      .querySelectorAll(".toggle-selected-btn")
+      .forEach(function (button) {
+        button.addEventListener("click", async function () {
+          const article = button.closest("[data-question-id]");
+          const badge = article?.querySelector(".status-badge");
+
+          button.disabled = true;
+
+          try {
+            const response = await fetch(button.dataset.url, {
+              method: "POST",
+              headers: {
+                "X-Requested-With": "XMLHttpRequest",
+                "X-CSRFToken": csrfToken || "",
+              },
+            });
+
+            if (!response.ok) {
+              throw new Error("Toggle request failed");
+            }
+
+            const data = await response.json();
+
+            button.classList.toggle("is-active", data.selected);
+            button.setAttribute("aria-label", data.selected ? "Unselect question" : "Select question");
+            button.title = data.selected ? "Unselect" : "Select";
+            button.innerHTML = `<i class="bi ${data.selected ? 'bi-check2-square' : 'bi-plus-square'}"></i>`;
+
+            if (badge) {
+              badge.innerHTML = `<i class="bi ${data.selected ? 'bi-check-circle-fill' : 'bi-circle'}"></i>${data.selected ? 'Selected for interviews' : 'Available to select'}`;
+              badge.classList.toggle("selected", data.selected);
+              badge.classList.toggle("not-selected", !data.selected);
+              badge.classList.toggle("is-selected", data.selected);
+              badge.classList.toggle("is-available", !data.selected);
+            }
+          } catch (error) {
+            window.location.reload();
+          } finally {
+            button.disabled = false;
+          }
+        });
+      });
+  });
+</script>
 {% endblock %}

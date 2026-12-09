@@ -30,6 +30,9 @@
           <td>{{ candidate.interview_type }}</td>
           <td>{{ candidate.registration_date|date:"d M Y, H:i" }}</td>
           <td>
+            {% if candidate.resume %}
+            <a href="{% url 'download_candidate_resume' candidate.pk %}" class="btn btn-sm btn-outline-secondary me-2">Resume</a>
+            {% endif %}
             <a href="{% url 'candidate_edit' candidate.pk %}" class="btn btn-sm btn-outline-primary me-2">Edit</a>
             <a href="{% url 'candidate_delete' candidate.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
           </td>
