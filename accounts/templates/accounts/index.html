@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InterviewFlow</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'accounts/css/style_v2.css' %}" />
+  </head>
+  <body class="landing-body">
+    <section class="landing-hero">
+      <div class="landing-hero__panel">
+        <img
+          src="{% static 'accounts/images/logo.png' %}"
+          alt="InterviewFlow logo"
+          class="landing-hero__logo"
+        />
+        <p class="landing-hero__eyebrow">Interview management workspace</p>
+        <h1>Run structured interviews without the messy handoffs.</h1>
+        <p class="landing-hero__copy">
+          Build a question bank, assign candidates, send interview links, and
+          review answers with AI support in one place.
+        </p>
+        <div class="landing-hero__actions">
+          <a href="{% url 'login' %}" class="btn btn-light btn-lg">Login</a>
+          <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg"
+            >Create account</a
+          >
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
